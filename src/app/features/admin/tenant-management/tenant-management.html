@@ -29,7 +29,14 @@
             <tbody class="divide-y divide-gray-100">
                 <tr *ngFor="let tenant of tenants">
                     <td class="px-4 py-3 flex items-center gap-3">
-                        <img *ngIf="tenant.logo_url" [src]="tenant.logo_url" [alt]="tenant.name" class="h-8 w-8 object-contain">
+                        <img *ngIf="tenant.favicon_url; else semFavicon" [src]="tenant.favicon_url" [alt]="tenant.name"
+                            class="h-8 w-8 shrink-0 rounded object-contain">
+                        <!-- Sem favicon: inicial do cliente, para manter os nomes alinhados -->
+                        <ng-template #semFavicon>
+                            <span class="h-8 w-8 shrink-0 rounded bg-gray-200 text-gray-600 text-sm font-semibold flex items-center justify-center">
+                                {{ tenant.name.charAt(0).toUpperCase() }}
+                            </span>
+                        </ng-template>
                         <span class="font-medium text-gray-900">{{ tenant.name }}</span>
                     </td>
                     <td class="px-4 py-3 text-sm text-gray-500">{{ tenant.slug }}</td>

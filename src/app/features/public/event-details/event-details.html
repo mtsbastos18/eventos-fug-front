@@ -1,20 +1,6 @@
 <app-navbar></app-navbar>
 
-<div *ngIf="!isLoading && event" class="w-full h-64 md:h-80 lg:h-96 bg-gray-200 relative overflow-hidden">
-    <!-- Banner 1920x400 no desktop e 360x200 no celular. Placeholder caso não exista capa. -->
-    <picture class="block w-full h-full">
-        <source media="(max-width: 767px)"
-            [srcset]="(event | eventCover:'mobile') || coverPlaceholder">
-        <img [src]="(event | eventCover) || coverPlaceholder" alt="Banner do evento"
-            class="w-full h-full object-cover">
-    </picture>
-    <!-- <div class="absolute inset-0  bg-opacity-30 flex items-end">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pb-8">
-            <h1 class="banner text-3xl md:text-5xl font-extrabold text-white drop-shadow-md">{{ event.title }}</h1>
-            <p *ngIf="event.subtitle" class="text-xl text-white drop-shadow-md mt-2">{{ event.subtitle }}</p>
-        </div>
-    </div> -->
-</div>
+<app-event-cover-banner *ngIf="!isLoading && event" [event]="event"></app-event-cover-banner>
 
 <div class="min-h-screen bg-gray-50 py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -85,6 +71,11 @@
                     <h2 class="text-xl font-semibold text-gray-900 mb-3">Sobre o evento</h2>
                     <div class="text-gray-700 leading-relaxed ql-editor p-0"
                         [innerHTML]="cleanDescription(event.description) | safeHtml"></div>
+                    <p *ngIf="tenantSiteUrl" class="mt-4 text-gray-700">
+                        Saiba mais em
+                        <a [href]="tenantSiteUrl" target="_blank" rel="noopener noreferrer"
+                            class="font-medium underline break-all" style="color: var(--primary-dark)">{{ tenantSiteUrl }}</a>
+                    </p>
                 </div>
             </div>
 

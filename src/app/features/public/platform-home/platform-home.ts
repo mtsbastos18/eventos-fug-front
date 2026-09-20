@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TenantService } from '../../../core/services/tenant';
 import { TenantThemeService } from '../../../core/services/tenant-theme';
+import { ContactModalComponent } from '../../../shared/components/contact-modal/contact-modal';
 
 /**
  * Página institucional da raiz do site — único lugar público onde a marca da
@@ -11,13 +12,19 @@ import { TenantThemeService } from '../../../core/services/tenant-theme';
  */
 @Component({
   selector: 'app-platform-home',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ContactModalComponent],
   templateUrl: './platform-home.html',
   styleUrl: './platform-home.css',
 })
 export class PlatformHomeComponent implements OnInit {
   private tenantService = inject(TenantService);
   private theme = inject(TenantThemeService);
+
+  showContact = false;
+
+  openContact(): void {
+    this.showContact = true;
+  }
 
   ngOnInit(): void {
     this.tenantService.currentTenant.set(null);

@@ -64,7 +64,7 @@
                         Ver Detalhes
                     </a>
                 </div>
-                <button (click)="restoreEvent(event)"
+                <button *ngIf="tenantService.canDeleteEvents()" (click)="restoreEvent(event)"
                     class="mt-3 w-full text-center px-3 py-2 rounded bg-green-600 text-white text-sm font-medium hover:bg-green-700 transition-colors">
                     Restaurar
                 </button>

@@ -40,6 +40,12 @@ export class TenantAdminService {
     return this.http.post<Tenant>(`${this.apiUrl}/admin/tenants/${id}/logo`, form);
   }
 
+  uploadFavicon(id: number, file: File): Observable<Tenant> {
+    const form = new FormData();
+    form.append('favicon', file);
+    return this.http.post<Tenant>(`${this.apiUrl}/admin/tenants/${id}/favicon`, form);
+  }
+
   getTenantUsers(id: number): Observable<TenantUserSummary[]> {
     return this.http.get<TenantUserSummary[]>(`${this.apiUrl}/admin/tenants/${id}/users`);
   }

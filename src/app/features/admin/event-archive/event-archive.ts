@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { EventService } from '../../../core/services/event';
+import { TenantService } from '../../../core/services/tenant';
 import { EventModel } from '../../../shared/models/event';
 import { EventCoverPipe } from '../../../shared/pipes/event-cover.pipe';
 
@@ -15,6 +16,7 @@ import { EventCoverPipe } from '../../../shared/pipes/event-cover.pipe';
 export class EventArchiveComponent implements OnInit {
   private eventService = inject(EventService);
   private toastr = inject(ToastrService);
+  tenantService = inject(TenantService);
 
   events: EventModel[] = [];
   isLoading = true;

@@ -1,0 +1,16 @@
+<div class="cover-banner">
+    <!-- Camada 1: capa ampliada e desfocada preenchendo toda a largura -->
+    <picture class="cover-banner__backdrop" aria-hidden="true">
+        <source media="(max-width: 767px)"
+            [srcset]="(event() | eventCover:'mobile') || coverPlaceholder">
+        <img [src]="(event() | eventCover) || coverPlaceholder" alt="">
+    </picture>
+    <div class="cover-banner__shade"></div>
+
+    <!-- Camada 2: capa nítida centralizada (1920x400 no desktop e 360x200 no celular) -->
+    <picture class="cover-banner__image">
+        <source media="(max-width: 767px)"
+            [srcset]="(event() | eventCover:'mobile') || coverPlaceholder">
+        <img [src]="(event() | eventCover) || coverPlaceholder" [alt]="alt()">
+    </picture>
+</div>

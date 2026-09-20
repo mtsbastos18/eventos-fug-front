@@ -1,8 +1,8 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Branding, Tenant, TenantMembership } from '../../shared/models/tenant';
+import { Branding, Tenant, TenantMembership, TenantRole } from '../../shared/models/tenant';
 import { AuthService } from './auth';
 import { TenantThemeService } from './tenant-theme';
 
@@ -27,6 +27,19 @@ export class TenantService {
 
   /** Clientes aos quais o usuário logado tem acesso (preenchido no login/my-tenants). */
   readonly availableTenants = signal<TenantMembership[]>(this.readCachedMemberships());
+
+  /** Papel do usuário logado no tenant ativo (null se não houver vínculo conhecido). */
+  readonly currentRole = computed<TenantRole | null>(() => {
+    const tenant = this.currentTenant();
+    const membership = tenant && 'id' in tenant ? this.availableTenants().find((t) => t.id === tenant.id) : undefined;
+    return membership?.role ?? (this.authService.isMaster() ? 'master' : null);
+  });
+
+  /** Exportar, editar evento e pós-evento — tudo menos viewer. */
+  readonly canManageEvents = computed(() => ['master', 'owner', 'staff'].includes(this.currentRole() ?? ''));
+
+  /** Excluir e arquivar/restaurar evento — só master e owner. */
+  readonly canDeleteEvents = computed(() => ['master', 'owner'].includes(this.currentRole() ?? ''));
 
   /** Dados públicos de apresentação de um tenant, pelo slug — sem autenticação. */
   getBranding(slug: string): Observable<Branding> {

@@ -1,33 +1,35 @@
 <div class="page">
-    <header class="header">
-        <div class="header-inner">
-            <div class="brand">
-                <img src="/logo_.png" alt="Storia" class="brand-mark" />
-                <!-- <div class="brand-text">
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="/logo_.png" alt="Storia" class="brand-mark" />
+        <!-- <div class="brand-text">
                     <span class="brand-name">STORIA</span>
                     <span class="brand-sub">Eventos e Projetos</span>
                 </div> -->
-            </div>
+      </div>
 
-            <div class="header-actions">
-                <a routerLink="/login" class="link-ghost">Área restrita</a>
-                <a href="mailto:contato@storiaeventos.com.br" class="btn-outline">Fale conosco</a>
-            </div>
-        </div>
-    </header>
+      <div class="header-actions">
+        <a routerLink="/login" class="link-ghost">Área restrita</a>
+        <button type="button" class="btn-outline" (click)="openContact()">Fale conosco</button>
+      </div>
+    </div>
+  </header>
 
-    <main class="hero">
-        <button type="button" class="hero-arrow hero-arrow-left" aria-label="Anterior">&#8249;</button>
-        <button type="button" class="hero-arrow hero-arrow-right" aria-label="Próximo">&#8250;</button>
+  <main class="hero">
+    <button type="button" class="hero-arrow hero-arrow-left" aria-label="Anterior">&#8249;</button>
+    <button type="button" class="hero-arrow hero-arrow-right" aria-label="Próximo">&#8250;</button>
 
-        <div class="hero-content">
-            <h1>Uma plataforma de eventos completa</h1>
-            <p>Ingressos, site, credenciamento e financeiro do<br />seu evento em um lugar só.</p>
+    <div class="hero-content">
+      <h1>Uma plataforma de eventos completa</h1>
+      <p>Ingressos, site, credenciamento e financeiro do<br />seu evento em um lugar só.</p>
 
-            <div class="hero-actions">
-                <a routerLink="/login" class="btn-solid">Fazer login</a>
-                <a href="mailto:contato@storiaeventos.com.br" class="btn-outline">Fale conosco</a>
-            </div>
-        </div>
-    </main>
+      <div class="hero-actions">
+        <a routerLink="/login" class="btn-solid">Fazer login</a>
+        <button type="button" class="btn-outline" (click)="openContact()">Fale conosco</button>
+      </div>
+    </div>
+  </main>
 </div>
+
+<app-contact-modal [show]="showContact" (closed)="showContact = false"></app-contact-modal>

@@ -1,9 +1,21 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Output,
+  SimpleChanges,
+  inject,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
+import { of, switchMap } from 'rxjs';
 import { TenantAdminService } from '../../../core/services/tenant-admin';
 import { Tenant, TenantUserSummary } from '../../../shared/models/tenant';
+
+type BrandAsset = 'logo' | 'favicon';
 
 @Component({
   selector: 'app-tenant-form-modal',
@@ -11,7 +23,7 @@ import { Tenant, TenantUserSummary } from '../../../shared/models/tenant';
   templateUrl: './tenant-form-modal.html',
   styleUrl: './tenant-form-modal.css',
 })
-export class TenantFormModalComponent implements OnChanges {
+export class TenantFormModalComponent implements OnChanges, OnDestroy {
   private tenantAdminService = inject(TenantAdminService);
   private fb = inject(FormBuilder);
   private toastr = inject(ToastrService);
@@ -22,7 +34,10 @@ export class TenantFormModalComponent implements OnChanges {
   @Output() closed = new EventEmitter<void>();
 
   isSubmitting = false;
-  logoFile: File | null = null;
+  /** Arquivos selecionados e ainda não salvos. */
+  files: Record<BrandAsset, File | null> = { logo: null, favicon: null };
+  /** URLs temporárias (object URLs) dos arquivos selecionados, para o preview. */
+  previews: Record<BrandAsset, string | null> = { logo: null, favicon: null };
 
   users: TenantUserSummary[] = [];
   loadingUsers = false;
@@ -42,7 +57,7 @@ export class TenantFormModalComponent implements OnChanges {
     certificate_prefix: [''],
     site_url: [''],
     status: ['active', Validators.required],
-    primary_color: ['#7a3468'],
+    primary_color: ['#820639'],
     secondary_color: ['#f0b429'],
     accent_color: ['#a94f84'],
     surface_color: ['#f6eef3'],
@@ -78,8 +93,28 @@ export class TenantFormModalComponent implements OnChanges {
     this.tenantForm.patchValue({ slug }, { emitEvent: false });
   }
 
-  onLogoSelected(event: Event): void {
-    this.logoFile = (event.target as HTMLInputElement).files?.[0] ?? null;
+  onAssetSelected(event: Event, asset: BrandAsset): void {
+    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
+    this.files[asset] = file;
+    this.setPreview(asset, file ? URL.createObjectURL(file) : null);
+  }
+
+  clearAsset(input: HTMLInputElement, asset: BrandAsset): void {
+    input.value = '';
+    this.files[asset] = null;
+    this.setPreview(asset, null);
+  }
+
+  ngOnDestroy(): void {
+    this.setPreview('logo', null);
+    this.setPreview('favicon', null);
+  }
+
+  /** Troca a URL temporária do arquivo selecionado, liberando a anterior da memória. */
+  private setPreview(asset: BrandAsset, url: string | null): void {
+    const current = this.previews[asset];
+    if (current) URL.revokeObjectURL(current);
+    this.previews[asset] = url;
   }
 
   close(): void {
@@ -96,27 +131,41 @@ export class TenantFormModalComponent implements OnChanges {
       ? this.tenantAdminService.updateTenant(this.tenantToEdit!.id, payload)
       : this.tenantAdminService.createTenant(payload);
 
-    request.subscribe({
-      next: (tenant) => {
-        if (this.logoFile) {
-          this.tenantAdminService.uploadLogo(tenant.id, this.logoFile).subscribe();
-        }
-        this.isSubmitting = false;
-        this.toastr.success(
-          this.isEditing ? 'Cliente atualizado com sucesso!' : 'Cliente criado com sucesso!',
-          'Sucesso',
-        );
-        this.saved.emit();
-      },
-      error: () => {
-        this.isSubmitting = false;
-        this.toastr.error(this.isEditing ? 'Erro ao atualizar cliente.' : 'Erro ao criar cliente.', 'Erro');
-      },
-    });
+    // Espera os uploads (logo e favicon) terminarem antes de emitir `saved`, para que a lista
+    // recarregada (e o preview da imagem atual ao reabrir o modal) já venha com os arquivos novos.
+    const { logo, favicon } = this.files;
+    request
+      .pipe(
+        switchMap((tenant) =>
+          logo ? this.tenantAdminService.uploadLogo(tenant.id, logo) : of(tenant),
+        ),
+        switchMap((tenant) =>
+          favicon ? this.tenantAdminService.uploadFavicon(tenant.id, favicon) : of(tenant),
+        ),
+      )
+      .subscribe({
+        next: () => {
+          this.isSubmitting = false;
+          this.toastr.success(
+            this.isEditing ? 'Cliente atualizado com sucesso!' : 'Cliente criado com sucesso!',
+            'Sucesso',
+          );
+          this.saved.emit();
+        },
+        error: () => {
+          this.isSubmitting = false;
+          this.toastr.error(
+            this.isEditing ? 'Erro ao atualizar cliente.' : 'Erro ao criar cliente.',
+            'Erro',
+          );
+        },
+      });
   }
 
   private resetForm(): void {
-    this.logoFile = null;
+    this.files = { logo: null, favicon: null };
+    this.setPreview('logo', null);
+    this.setPreview('favicon', null);
 
     if (this.tenantToEdit) {
       this.tenantForm.reset({
@@ -166,7 +215,11 @@ export class TenantFormModalComponent implements OnChanges {
     const { name, email, role } = this.inviteForm.value;
 
     this.tenantAdminService
-      .inviteTenantUser(this.tenantToEdit.id, { name, email, role: role as 'owner' | 'staff' | 'viewer' })
+      .inviteTenantUser(this.tenantToEdit.id, {
+        name,
+        email,
+        role: role as 'owner' | 'staff' | 'viewer',
+      })
       .subscribe({
         next: (user) => {
           this.users = [...this.users, user];

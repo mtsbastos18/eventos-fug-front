@@ -8,7 +8,7 @@ import { EventService } from '../../../core/services/event';
 import { EventModel } from '../../../shared/models/event';
 import { NavbarComponent } from '../../../shared/components/navbar/navbar';
 import { SafeHtmlPipe } from '../../../shared/pipes/safe-html.pipe';
-import { EVENT_COVER_PLACEHOLDER, EventCoverPipe } from '../../../shared/pipes/event-cover.pipe';
+import { EventCoverBannerComponent } from '../../../shared/components/event-cover-banner/event-cover-banner';
 import { TenantService } from '../../../core/services/tenant';
 
 @Component({
@@ -20,7 +20,7 @@ import { TenantService } from '../../../core/services/tenant';
     RouterLink,
     NgxMaskDirective,
     SafeHtmlPipe,
-    EventCoverPipe,
+    EventCoverBannerComponent,
   ],
   templateUrl: './event-details.html',
   styleUrl: './event-details.css',
@@ -36,10 +36,13 @@ export class EventDetailsComponent implements OnInit {
     return this.tenantService.currentTenant()?.slug ?? '';
   }
 
+  get tenantSiteUrl(): string | null {
+    return this.tenantService.currentTenant()?.site_url ?? null;
+  }
+
   event: EventModel | null = null;
   isLoading = true;
   error = '';
-  readonly coverPlaceholder = EVENT_COVER_PLACEHOLDER;
 
   registrationForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(3)]],

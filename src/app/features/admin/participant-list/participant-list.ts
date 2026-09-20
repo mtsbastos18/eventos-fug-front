@@ -8,6 +8,7 @@ import { NgxMaskDirective, NgxMaskPipe } from 'ngx-mask';
 import { Subject, switchMap } from 'rxjs';
 import { debounceTime, distinctUntilChanged, tap } from 'rxjs/operators';
 import { EventService } from '../../../core/services/event';
+import { TenantService } from '../../../core/services/tenant';
 import { Participant } from '../../../shared/models/participant';
 import { EventModel } from '../../../shared/models/event';
 import { EventFormModalComponent } from '../event-form-modal/event-form-modal';
@@ -40,6 +41,7 @@ export class ParticipantListComponent implements OnInit {
   private eventService = inject(EventService);
   private toastr = inject(ToastrService);
   private fb = inject(FormBuilder);
+  tenantService = inject(TenantService);
 
   eventId!: number;
   event: EventModel | null = null;
@@ -292,6 +294,21 @@ export class ParticipantListComponent implements OnInit {
   onEventSaved(): void {
     this.showEditEventModal = false;
     this.loadEvent();
+  }
+
+  get publicEventUrl(): string | null {
+    const tenantSlug = this.tenantService.currentTenant()?.slug;
+    if (!this.event || !tenantSlug) return null;
+    return `${window.location.origin}/e/${tenantSlug}/inscricao/${this.event.slug ?? this.event.id}`;
+  }
+
+  copyPublicEventUrl(): void {
+    const url = this.publicEventUrl;
+    if (!url) return;
+    navigator.clipboard.writeText(url).then(
+      () => this.toastr.success('Link do evento copiado.', 'Sucesso'),
+      () => this.toastr.error('Não foi possível copiar o link.', 'Erro'),
+    );
   }
 
   deleteEventAndExit(): void {

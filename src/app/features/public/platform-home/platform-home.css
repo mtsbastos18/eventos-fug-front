@@ -7,7 +7,7 @@
 }
 
 .header {
-    background: rgba(149, 56, 118, 0.7);
+    background: rgba(130,6,57, 0.7);
     position: relative;
     overflow: hidden;
 }
@@ -85,19 +85,22 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.55rem 1.4rem;
+    padding: 0.7rem 1.75rem;
     border-radius: 0.35rem;
-    border: 1.5px solid rgba(255, 255, 255, 0.85);
     color: #ffffff;
     font-size: 0.9rem;
     font-weight: 500;
     text-decoration: none;
-    background: transparent;
-    transition: background-color 0.2s ease;
+       background-color: #820639;
+
+    font-family: inherit;
+    cursor: pointer;
 }
 
 .btn-outline:hover {
-    background-color: rgba(255, 255, 255, 0.12);
+
+           background-color: rgba(130, 6, 57, 0.7);
+
 }
 
 .hero {
@@ -146,8 +149,9 @@
     justify-content: center;
     padding: 0.7rem 1.75rem;
     border-radius: 0.35rem;
-    background-color: #f0b429;
-    color: #3a2a05;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    background-color: transparent;
+    color: #fff;
     font-size: 0.95rem;
     font-weight: 600;
     text-decoration: none;
@@ -155,7 +159,7 @@
 }
 
 .btn-solid:hover {
-    background-color: #e0a419;
+    background-color: #820639;
 }
 
 .hero-arrow {
@@ -201,5 +205,20 @@
 
     .hero-content p {
         font-size: 1rem;
+    }
+}
+
+
+@media (max-width: 480px) {
+    .header-actions {
+        .btn-outline {
+           display: none;
+        }
+        max-width: 50%;
+    }
+
+    .brand-mark {
+        height: auto;
+        width: 185px;
     }
 }

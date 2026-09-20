@@ -1,18 +1,21 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { QuillModule } from 'ngx-quill';
 import { ToastrService } from 'ngx-toastr';
 import { EventService } from '../../../core/services/event';
 import { EventModel } from '../../../shared/models/event';
+import { EventCoverPipe } from '../../../shared/pipes/event-cover.pipe';
+
+type CoverControl = 'image' | 'mobile_image';
 
 @Component({
   selector: 'app-event-form-modal',
-  imports: [CommonModule, ReactiveFormsModule, QuillModule],
+  imports: [CommonModule, ReactiveFormsModule, QuillModule, EventCoverPipe],
   templateUrl: './event-form-modal.html',
   styleUrl: './event-form-modal.css',
 })
-export class EventFormModalComponent implements OnChanges {
+export class EventFormModalComponent implements OnChanges, OnDestroy {
   private eventService = inject(EventService);
   private fb = inject(FormBuilder);
   private toastr = inject(ToastrService);
@@ -23,6 +26,9 @@ export class EventFormModalComponent implements OnChanges {
   @Output() closed = new EventEmitter<void>();
 
   isSubmitting = false;
+
+  /** URLs temporárias (object URLs) dos arquivos selecionados e ainda não salvos. */
+  previews: Record<CoverControl, string | null> = { image: null, mobile_image: null };
 
   eventForm: FormGroup = this.fb.group({
     title: ['', Validators.required],
@@ -47,6 +53,9 @@ export class EventFormModalComponent implements OnChanges {
   }
 
   private resetForm(): void {
+    this.setPreview('image', null);
+    this.setPreview('mobile_image', null);
+
     if (this.eventToEdit) {
       const dateFormatted = this.eventToEdit.date
         ? new Date(this.eventToEdit.date).toISOString().slice(0, 16)
@@ -67,11 +76,30 @@ export class EventFormModalComponent implements OnChanges {
     }
   }
 
-  onFileSelected(event: Event, control: 'image' | 'mobile_image' = 'image'): void {
+  onFileSelected(event: Event, control: CoverControl = 'image'): void {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
       this.eventForm.patchValue({ [control]: file });
+      this.setPreview(control, URL.createObjectURL(file));
     }
+  }
+
+  clearSelectedFile(input: HTMLInputElement, control: CoverControl): void {
+    input.value = '';
+    this.eventForm.patchValue({ [control]: null });
+    this.setPreview(control, null);
+  }
+
+  ngOnDestroy(): void {
+    this.setPreview('image', null);
+    this.setPreview('mobile_image', null);
+  }
+
+  /** Troca a URL temporária do arquivo selecionado, liberando a anterior da memória. */
+  private setPreview(control: CoverControl, url: string | null): void {
+    const current = this.previews[control];
+    if (current) URL.revokeObjectURL(current);
+    this.previews[control] = url;
   }
 
   close(): void {

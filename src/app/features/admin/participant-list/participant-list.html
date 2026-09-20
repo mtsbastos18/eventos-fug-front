@@ -9,6 +9,20 @@
                 Inscritos {{ event ? '- ' + event.title : '' }}
             </h1>
             <p *ngIf="event?.subtitle" class="text-sm text-gray-500 mt-1">{{ event?.subtitle }}</p>
+            <div *ngIf="publicEventUrl as url" class="mt-2 flex items-center gap-2 text-sm">
+                <a [href]="url" target="_blank" rel="noopener" class="text-green-600 hover:text-green-800 truncate max-w-xs sm:max-w-md">
+                    {{ url }}
+                </a>
+                <button type="button" (click)="copyPublicEventUrl()"
+                    class="flex items-center gap-1 px-2 py-1 bg-white border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition-colors text-xs font-medium shadow"
+                    title="Copiar link do evento">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    Copiar link
+                </button>
+            </div>
             <!-- Formulário de busca -->
             <form [formGroup]="filterForm" class="mt-4 flex flex-col sm:flex-row gap-2">
                 <select formControlName="filterType"
@@ -46,19 +60,19 @@
                 class="px-3 py-1 bg-white border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition-colors text-xs font-medium shadow">
                 Enviar Certificados
             </a>
-            <button *ngIf="event" (click)="exportParticipants()"
+            <button *ngIf="event && tenantService.canManageEvents()" (click)="exportParticipants()"
                 class="px-3 py-1 bg-green-600 text-white rounded hover:bg-blue-700 transition-colors text-xs font-medium shadow">
                 Exportar
             </button>
-            <button *ngIf="event" (click)="openEditEventModal()"
+            <button *ngIf="event && tenantService.canManageEvents()" (click)="openEditEventModal()"
                 class="px-3 py-1 bg-white border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition-colors text-xs font-medium shadow">
                 Editar Evento
             </button>
-            <button *ngIf="event" (click)="openPostEventForm()"
+            <button *ngIf="event && tenantService.canManageEvents()" (click)="openPostEventForm()"
                 class="px-3 py-1 bg-white border border-yellow-400 text-yellow-700 rounded hover:bg-yellow-50 transition-colors text-xs font-medium shadow">
                 Pós-Evento
             </button>
-            <button *ngIf="event" (click)="deleteEventAndExit()"
+            <button *ngIf="event && tenantService.canDeleteEvents()" (click)="deleteEventAndExit()"
                 class="px-3 py-1 bg-white border border-red-300 text-red-600 rounded hover:bg-red-50 transition-colors text-xs font-medium shadow">
                 Excluir Evento
             </button>
