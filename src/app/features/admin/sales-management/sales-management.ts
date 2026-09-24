@@ -123,6 +123,11 @@ export class SalesManagementComponent implements OnInit {
         name: ['', Validators.required],
         email: ['', [Validators.required, Validators.email]],
         document: ['', Validators.required],
+        // Opcionais na cortesia, ao contrário da compra: quando preenchidos,
+        // alimentam a etiqueta de credenciamento.
+        company: [''],
+        position: [''],
+        city: [''],
       }),
     );
   }

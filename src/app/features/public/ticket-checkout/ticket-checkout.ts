@@ -67,10 +67,23 @@ export class TicketCheckoutComponent implements OnInit {
             typeName: [line.typeName],
             batchName: [line.batchName],
             unitPrice: [line.unitPrice],
-            name: [isFirst ? (customer?.name ?? '') : '', [Validators.required, Validators.maxLength(255)]],
-            email: [isFirst ? (customer?.email ?? '') : '', [Validators.required, Validators.email]],
+            name: [
+              isFirst ? (customer?.name ?? '') : '',
+              [Validators.required, Validators.maxLength(255)],
+            ],
+            email: [
+              isFirst ? (customer?.email ?? '') : '',
+              [Validators.required, Validators.email],
+            ],
             document: [isFirst ? (customer?.document ?? '') : '', [Validators.required]],
-            phone: [isFirst ? (customer?.phone ?? '') : ''],
+            phone: [isFirst ? (customer?.phone ?? '') : '', [Validators.required]],
+            // Empresa, cargo e cidade vão para a etiqueta de credenciamento e
+            // para a exportação do organizador — mesma exigência que o
+            // formulário de inscrição anterior fazia.
+            company: ['', [Validators.required, Validators.maxLength(255)]],
+            position: ['', [Validators.required, Validators.maxLength(255)]],
+            city: ['', [Validators.required, Validators.maxLength(255)]],
+            additional_info: ['', [Validators.maxLength(300)]],
           }),
         );
       }
@@ -79,6 +92,7 @@ export class TicketCheckoutComponent implements OnInit {
 
   submit(): void {
     if (this.form.invalid) {
+      console.log('form invalid', this.form.value, this.form.errors);
       this.form.markAllAsTouched();
       this.toastr.error('Preencha os dados de todos os ingressos.');
       return;
@@ -93,14 +107,20 @@ export class TicketCheckoutComponent implements OnInit {
 
     for (const group of this.holders.controls) {
       const value = group.value;
-      const item: OrderItemInput =
-        byBatch.get(value.batchId) ?? { ticket_batch_id: value.batchId, holders: [] };
+      const item: OrderItemInput = byBatch.get(value.batchId) ?? {
+        ticket_batch_id: value.batchId,
+        holders: [],
+      };
 
       item.holders.push({
         name: value.name,
         email: value.email,
         document: value.document,
-        phone: value.phone || null,
+        phone: value.phone,
+        company: value.company,
+        position: value.position,
+        city: value.city,
+        additional_info: value.additional_info || null,
       });
 
       byBatch.set(value.batchId, item);

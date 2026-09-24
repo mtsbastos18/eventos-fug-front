@@ -41,7 +41,12 @@ export interface TicketHolderInput {
   name: string;
   email: string;
   document: string;
-  phone?: string | null;
+  phone: string;
+  /** Impressos na etiqueta de credenciamento — por isso obrigatórios. */
+  company: string;
+  position: string;
+  city: string;
+  additional_info?: string | null;
 }
 
 export interface OrderItemInput {

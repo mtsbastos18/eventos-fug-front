@@ -54,6 +54,22 @@
           <button type="button" (click)="removeHolder(i)" [disabled]="holders.length === 1"
             class="text-sm text-red-600 disabled:opacity-40 pb-1.5">Remover</button>
         </div>
+
+        <!-- Opcionais: quem emite cortesia raramente tem esses dados à mão.
+             Quando preenchidos, aparecem na etiqueta de credenciamento. -->
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Empresa <span class="text-gray-400">(opcional)</span></label>
+          <input type="text" formControlName="company" class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Cargo <span class="text-gray-400">(opcional)</span></label>
+          <input type="text" formControlName="position" class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Cidade <span class="text-gray-400">(opcional)</span></label>
+          <input type="text" formControlName="city" class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+        </div>
+        <div></div>
       </div>
     </div>
 
