@@ -1,17 +1,30 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { provideToastr } from 'ngx-toastr';
+import { provideAnimations } from '@angular/platform-browser/animations';
 
-import { PastEvent } from './past-event';
 
-describe('PastEvent', () => {
-  let component: PastEvent;
-  let fixture: ComponentFixture<PastEvent>;
+import { PastEventComponent } from './past-event';
+
+describe('PastEventComponent', () => {
+  let component: PastEventComponent;
+  let fixture: ComponentFixture<PastEventComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PastEvent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        provideToastr(),
+        provideAnimations(),
+      ],
+      imports: [PastEventComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(PastEvent);
+    fixture = TestBed.createComponent(PastEventComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
