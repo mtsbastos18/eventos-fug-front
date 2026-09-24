@@ -1,0 +1,144 @@
+<div class="p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Vendas</h1>
+      <p class="text-sm text-gray-500 mt-1">{{ total() }} pedido(s) neste evento.</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <a [routerLink]="['/admin/events', eventId, 'financial']"
+        class="text-green-600 hover:text-green-900 text-sm font-medium">Financeiro &rarr;</a>
+      <button type="button" (click)="exportOrders()"
+        class="border border-gray-300 text-gray-700 text-sm font-medium px-4 py-2 rounded-md">Exportar</button>
+      <button type="button" (click)="showCourtesy.set(!showCourtesy())"
+        class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-2 rounded-md">
+        Emitir cortesia
+      </button>
+    </div>
+  </div>
+
+  <!-- CORTESIA -->
+  <form *ngIf="showCourtesy()" [formGroup]="courtesyForm" (ngSubmit)="submitCourtesy()"
+    class="bg-white rounded-lg shadow p-5 mb-6">
+    <h2 class="font-semibold text-gray-900 mb-1">Cortesia</h2>
+    <p class="text-xs text-gray-500 mb-4">
+      A cortesia consome uma vaga do lote escolhido, para não estourar a lotação do evento.
+      Não entra no faturamento.
+    </p>
+
+    <div class="mb-4 max-w-md">
+      <label class="block text-xs font-medium text-gray-600 mb-1">Lote</label>
+      <select formControlName="ticket_batch_id" class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+        <option [ngValue]="null">Selecione…</option>
+        <option *ngFor="let batch of batches()" [ngValue]="batch.id">
+          {{ batch.label }} ({{ batch.available }} disponíveis)
+        </option>
+      </select>
+    </div>
+
+    <div formArrayName="holders" class="space-y-3">
+      <div *ngFor="let holder of holders.controls; let i = index" [formGroupName]="i"
+        class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Nome</label>
+          <input type="text" formControlName="name" class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">E-mail</label>
+          <input type="email" formControlName="email" class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">CPF</label>
+          <input type="text" formControlName="document" class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+        </div>
+        <div>
+          <button type="button" (click)="removeHolder(i)" [disabled]="holders.length === 1"
+            class="text-sm text-red-600 disabled:opacity-40 pb-1.5">Remover</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-4">
+      <button type="button" (click)="addHolder()" class="text-sm text-green-600 font-medium">+ Outro convidado</button>
+      <div class="flex-1"></div>
+      <button type="button" (click)="showCourtesy.set(false)" class="text-sm text-gray-500 px-2">Cancelar</button>
+      <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-1.5 rounded">
+        Emitir
+      </button>
+    </div>
+  </form>
+
+  <!-- FILTROS -->
+  <div class="bg-white rounded-lg shadow p-4 mb-5 flex flex-col sm:flex-row gap-3">
+    <input type="text" [(ngModel)]="search" [ngModelOptions]="{ standalone: true }"
+      (keyup.enter)="applyFilters()" placeholder="Código, comprador, e-mail ou CPF"
+      class="flex-1 border border-gray-300 rounded px-3 py-2 text-sm">
+    <select [(ngModel)]="status" [ngModelOptions]="{ standalone: true }" (change)="applyFilters()"
+      class="border border-gray-300 rounded px-3 py-2 text-sm">
+      <option value="">Todos os status</option>
+      <option value="paid">Pago</option>
+      <option value="pending">Aguardando pagamento</option>
+      <option value="paid_pending_review">Requer atenção</option>
+      <option value="refunded">Estornado</option>
+      <option value="expired">Expirado</option>
+      <option value="failed">Não aprovado</option>
+    </select>
+    <button type="button" (click)="applyFilters()"
+      class="bg-gray-100 text-gray-700 text-sm font-medium px-4 py-2 rounded">Filtrar</button>
+  </div>
+
+  <div *ngIf="isLoading()" class="flex justify-center py-16">
+    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600"></div>
+  </div>
+
+  <div *ngIf="!isLoading()" class="bg-white rounded-lg shadow overflow-x-auto">
+    <p *ngIf="orders().length === 0" class="text-center text-gray-500 py-12">Nenhum pedido encontrado.</p>
+
+    <table *ngIf="orders().length > 0" class="w-full text-sm">
+      <thead class="bg-gray-50">
+        <tr class="text-left text-gray-500">
+          <th class="px-4 py-3 font-medium">Pedido</th>
+          <th class="px-4 py-3 font-medium">Comprador</th>
+          <th class="px-4 py-3 font-medium">Ingressos</th>
+          <th class="px-4 py-3 font-medium">Total</th>
+          <th class="px-4 py-3 font-medium">Comissão</th>
+          <th class="px-4 py-3 font-medium">Situação</th>
+          <th class="px-4 py-3"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders()" class="border-t">
+          <td class="px-4 py-3">
+            <p class="font-medium text-gray-900">{{ order.code }}</p>
+            <p class="text-xs text-gray-400">{{ order.paid_at ?? order.created_at | date:'dd/MM/yy HH:mm':'UTC' }}</p>
+          </td>
+          <td class="px-4 py-3">
+            <p class="text-gray-900">{{ order.buyer_name }}</p>
+            <p class="text-xs text-gray-400">{{ order.buyer_email }}</p>
+          </td>
+          <td class="px-4 py-3">{{ order.tickets_count }}</td>
+          <td class="px-4 py-3">R$ {{ order.total | number:'1.2-2' }}</td>
+          <td class="px-4 py-3 text-gray-500">
+            {{ order.platform_fee_amount ? ('R$ ' + (order.platform_fee_amount | number:'1.2-2')) : '—' }}
+          </td>
+          <td class="px-4 py-3">
+            <span class="text-xs px-2 py-0.5 rounded-full" [class]="statusBadgeClass(order.status)">
+              {{ order.status }}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-right">
+            <button *ngIf="canRefund(order)" type="button" (click)="refund(order)"
+              class="text-red-600 hover:text-red-900 text-sm">Estornar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="lastPage() > 1" class="flex items-center justify-center gap-3 mt-5">
+    <button type="button" (click)="goToPage(page() - 1)" [disabled]="page() === 1"
+      class="px-3 py-1.5 text-sm border rounded disabled:opacity-40">Anterior</button>
+    <span class="text-sm text-gray-500">{{ page() }} de {{ lastPage() }}</span>
+    <button type="button" (click)="goToPage(page() + 1)" [disabled]="page() === lastPage()"
+      class="px-3 py-1.5 text-sm border rounded disabled:opacity-40">Próxima</button>
+  </div>
+</div>

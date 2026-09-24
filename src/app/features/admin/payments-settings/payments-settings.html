@@ -1,0 +1,76 @@
+<div class="p-6">
+  <h1 class="text-2xl font-bold text-gray-900 mb-1">Pagamentos</h1>
+  <p class="text-sm text-gray-500 mb-6">Conta que recebe o dinheiro dos ingressos vendidos.</p>
+
+  <div *ngIf="isLoading()" class="flex justify-center py-16">
+    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600"></div>
+  </div>
+
+  <ng-container *ngIf="!isLoading() && status() as mp">
+    <div class="bg-white rounded-lg shadow p-6 max-w-2xl">
+
+      <div *ngIf="!mp.configured" class="bg-gray-100 rounded-md p-4 mb-5">
+        <p class="text-sm text-gray-600">
+          A integração com o Mercado Pago ainda não está configurada no servidor.
+          Fale com o suporte da plataforma.
+        </p>
+      </div>
+
+      <!-- CONECTADO -->
+      <ng-container *ngIf="mp.connected">
+        <div class="flex items-start gap-3 mb-5">
+          <span class="mt-1 w-3 h-3 rounded-full bg-green-500 shrink-0"></span>
+          <div>
+            <p class="font-semibold text-gray-900">Conta conectada</p>
+            <p class="text-sm text-gray-500">
+              Conta Mercado Pago {{ mp.mp_user_id }} ·
+              conectada em {{ mp.connected_at | date:'dd/MM/yyyy':'UTC' }}
+            </p>
+          </div>
+        </div>
+
+        <div *ngIf="mp.token_expiring_soon" class="bg-orange-50 border border-orange-200 rounded-md p-4 mb-5">
+          <p class="text-sm text-orange-800">
+            A autorização vence em breve ({{ mp.token_expires_at | date:'dd/MM/yyyy':'UTC' }}).
+            A renovação é automática, mas se algo falhar você será avisado aqui.
+          </p>
+        </div>
+
+        <div class="bg-gray-50 rounded-md p-4 mb-5 text-sm text-gray-600 space-y-1">
+          <p>O valor dos ingressos cai <strong>direto na sua conta</strong> do Mercado Pago.</p>
+          <p>A plataforma retém a comissão combinada na própria transação — não há repasse a esperar.</p>
+        </div>
+
+        <button type="button" (click)="disconnect()"
+          class="border border-red-300 text-red-700 text-sm font-medium px-4 py-2 rounded-md">
+          Desconectar
+        </button>
+      </ng-container>
+
+      <!-- NÃO CONECTADO -->
+      <ng-container *ngIf="!mp.connected">
+        <div class="flex items-start gap-3 mb-5">
+          <span class="mt-1 w-3 h-3 rounded-full bg-gray-300 shrink-0"></span>
+          <div>
+            <p class="font-semibold text-gray-900">Nenhuma conta conectada</p>
+            <p class="text-sm text-gray-500">
+              Enquanto isso, você pode criar e divulgar eventos com ingressos gratuitos.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 rounded-md p-4 mb-5 text-sm text-gray-600 space-y-1">
+          <p>Você vai entrar na sua conta do Mercado Pago e autorizar a plataforma a criar as cobranças.</p>
+          <p><strong>Nenhuma senha ou credencial sua passa por aqui</strong> — a autorização acontece no site do Mercado Pago.</p>
+          <p>O dinheiro das vendas cai direto na sua conta.</p>
+        </div>
+
+        <button type="button" (click)="connect()" [disabled]="isConnecting() || !mp.configured"
+          class="bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2.5 rounded-md disabled:opacity-60">
+          {{ isConnecting() ? 'Abrindo…' : 'Conectar conta do Mercado Pago' }}
+        </button>
+      </ng-container>
+
+    </div>
+  </ng-container>
+</div>

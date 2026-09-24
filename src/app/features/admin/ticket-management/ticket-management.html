@@ -1,0 +1,185 @@
+<div class="p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Ingressos</h1>
+      <p class="text-sm text-gray-500 mt-1">Tipos de ingresso e lotes deste evento.</p>
+    </div>
+    <a [routerLink]="['/admin/events', eventId, 'orders']"
+      class="text-green-600 hover:text-green-900 text-sm font-medium">Ver vendas &rarr;</a>
+  </div>
+
+  <!-- Decisão D19: avisar montando o catálogo, não na frente do comprador. -->
+  <div *ngIf="!mpConnected()" class="bg-orange-50 border border-orange-200 rounded-md p-4 mb-6">
+    <p class="text-sm text-orange-800">
+      A conta do Mercado Pago ainda não está conectada. Você pode criar ingressos
+      <strong>gratuitos</strong> normalmente; para vender ingressos pagos,
+      <a routerLink="/admin/pagamentos" class="font-semibold underline">conecte a conta</a>.
+    </p>
+  </div>
+
+  <div *ngIf="isLoading()" class="flex justify-center py-16">
+    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600"></div>
+  </div>
+
+  <ng-container *ngIf="!isLoading()">
+
+    <div *ngIf="types().length === 0 && !showTypeForm()"
+      class="bg-white rounded-lg shadow p-10 text-center mb-6">
+      <p class="text-gray-500 mb-4">Nenhum tipo de ingresso cadastrado.</p>
+      <button type="button" (click)="showTypeForm.set(true)"
+        class="bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2.5 rounded-md">
+        Criar o primeiro tipo
+      </button>
+    </div>
+
+    <!-- TIPOS -->
+    <div *ngFor="let type of types()" class="bg-white rounded-lg shadow mb-5">
+      <div class="p-5 border-b flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 class="font-semibold text-gray-900">{{ type.name }}</h2>
+            <span *ngIf="!type.is_active" class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">Inativo</span>
+          </div>
+          <p *ngIf="type.description" class="text-sm text-gray-500 mt-1">{{ type.description }}</p>
+          <p class="text-xs text-gray-400 mt-1">
+            Entre {{ type.min_per_order }} e {{ type.max_per_order }} por pedido
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <button type="button" (click)="openBatchForm(type.id)"
+            class="text-sm text-green-600 hover:text-green-900 font-medium">+ Lote</button>
+          <button type="button" (click)="deleteType(type)"
+            class="text-sm text-red-600 hover:text-red-900">Excluir</button>
+        </div>
+      </div>
+
+      <!-- LOTES -->
+      <div class="p-5">
+        <p *ngIf="type.batches.length === 0" class="text-sm text-gray-400">
+          Nenhum lote. Sem lote, o ingresso não aparece na vitrine.
+        </p>
+
+        <table *ngIf="type.batches.length > 0" class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-gray-400 border-b">
+              <th class="pb-2 font-medium">Lote</th>
+              <th class="pb-2 font-medium">Preço</th>
+              <th class="pb-2 font-medium">Vendidos</th>
+              <th class="pb-2 font-medium">Disponíveis</th>
+              <th class="pb-2 font-medium">Situação</th>
+              <th class="pb-2"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let batch of type.batches" class="border-b last:border-0">
+              <td class="py-3">
+                <p class="font-medium text-gray-900">{{ batch.name }}</p>
+                <p *ngIf="batch.starts_at || batch.ends_at" class="text-xs text-gray-400">
+                  <span *ngIf="batch.starts_at">de {{ batch.starts_at | date:'dd/MM/yy HH:mm':'UTC' }}</span>
+                  <span *ngIf="batch.ends_at"> até {{ batch.ends_at | date:'dd/MM/yy HH:mm':'UTC' }}</span>
+                </p>
+              </td>
+              <td class="py-3">
+                <span *ngIf="+batch.price > 0">R$ {{ batch.price | number:'1.2-2' }}</span>
+                <span *ngIf="+batch.price === 0" class="text-green-600">Gratuito</span>
+              </td>
+              <td class="py-3">
+                {{ batch.quantity_sold }} / {{ batch.quantity }}
+                <span *ngIf="batch.quantity_reserved > 0" class="text-xs text-orange-600 block">
+                  +{{ batch.quantity_reserved }} reservado(s)
+                </span>
+              </td>
+              <td class="py-3">{{ batch.available }}</td>
+              <td class="py-3">
+                <span class="text-xs px-2 py-0.5 rounded-full" [class]="batchBadgeClass(batch.status_value)">
+                  {{ batch.status_label }}
+                </span>
+              </td>
+              <td class="py-3 text-right whitespace-nowrap">
+                <button type="button" (click)="toggleBatch(batch)"
+                  class="text-gray-500 hover:text-gray-900 mr-3">
+                  {{ batch.is_active ? 'Desativar' : 'Ativar' }}
+                </button>
+                <button type="button" (click)="deleteBatch(batch)"
+                  class="text-red-600 hover:text-red-900">Excluir</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- NOVO LOTE -->
+        <form *ngIf="batchFormFor() === type.id" [formGroup]="batchForm" (ngSubmit)="saveBatch()"
+          class="mt-5 bg-gray-50 rounded-md p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Nome do lote</label>
+            <input type="text" formControlName="name" placeholder="1º lote"
+              class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Preço (R$)</label>
+            <input type="number" formControlName="price" step="0.01" min="0"
+              class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Quantidade</label>
+            <input type="number" formControlName="quantity" min="1"
+              class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Início das vendas</label>
+            <input type="datetime-local" formControlName="starts_at"
+              class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Fim das vendas</label>
+            <input type="datetime-local" formControlName="ends_at"
+              class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+          </div>
+          <div class="flex items-end gap-2">
+            <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-1.5 rounded">
+              Salvar
+            </button>
+            <button type="button" (click)="batchFormFor.set(null)"
+              class="text-sm text-gray-500 px-2">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- NOVO TIPO -->
+    <button *ngIf="types().length > 0 && !showTypeForm()" type="button" (click)="showTypeForm.set(true)"
+      class="text-green-600 hover:text-green-900 font-medium text-sm">+ Novo tipo de ingresso</button>
+
+    <form *ngIf="showTypeForm()" [formGroup]="typeForm" (ngSubmit)="saveType()"
+      class="bg-white rounded-lg shadow p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-medium text-gray-600 mb-1">Nome</label>
+        <input type="text" formControlName="name" placeholder="Inteira, VIP, Estudante…"
+          class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-medium text-gray-600 mb-1">Descrição (opcional)</label>
+        <input type="text" formControlName="description"
+          class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Mínimo por pedido</label>
+        <input type="number" formControlName="min_per_order" min="1"
+          class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Máximo por pedido</label>
+        <input type="number" formControlName="max_per_order" min="1"
+          class="w-full border border-gray-300 rounded px-2 py-1.5 text-sm">
+      </div>
+      <div class="sm:col-span-2 flex gap-2">
+        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white text-sm font-semibold px-4 py-1.5 rounded">
+          Salvar tipo
+        </button>
+        <button type="button" (click)="showTypeForm.set(false)" class="text-sm text-gray-500 px-2">Cancelar</button>
+      </div>
+    </form>
+
+  </ng-container>
+</div>

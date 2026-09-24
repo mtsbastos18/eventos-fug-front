@@ -29,6 +29,10 @@ import { OrderStatusComponent } from './features/public/order-status/order-statu
 import { MyTicketsComponent } from './features/public/my-tickets/my-tickets';
 import { customerGuard } from './core/guards/customer-guard';
 import { CustomerPasswordComponent } from './features/public/customer-password/customer-password';
+import { TicketManagementComponent } from './features/admin/ticket-management/ticket-management';
+import { SalesManagementComponent } from './features/admin/sales-management/sales-management';
+import { FinancialReportComponent } from './features/admin/financial-report/financial-report';
+import { PaymentsSettingsComponent } from './features/admin/payments-settings/payments-settings';
 
 export const routes: Routes = [
   {
@@ -84,6 +88,12 @@ export const routes: Routes = [
           { path: 'events/:id/certificate', component: CertificateTemplateEditorComponent },
           { path: 'events/:id/certificates', component: CertificateDispatchComponent },
           { path: 'tenants', component: TenantManagementComponent, canActivate: [masterGuard] },
+
+          // Venda de ingressos (SDD-venda-ingressos §8.2)
+          { path: 'events/:id/tickets', component: TicketManagementComponent },
+          { path: 'events/:id/orders', component: SalesManagementComponent },
+          { path: 'events/:id/financial', component: FinancialReportComponent },
+          { path: 'pagamentos', component: PaymentsSettingsComponent },
         ],
       },
 
