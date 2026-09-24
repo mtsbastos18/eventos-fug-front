@@ -29,8 +29,21 @@ export class CustomerAuthService {
   private http = inject(HttpClient);
   private baseUrl = environment.apiUrl + '/customer';
 
+  /**
+   * O token precisa ser um SINAL, não uma leitura direta do localStorage.
+   *
+   * `isAuthenticated` é um `computed`, e um computed sem nenhuma dependência
+   * reativa é avaliado uma vez e fica em cache para sempre. Lendo o
+   * localStorage direto, ele calculava `false` na abertura da página e nunca
+   * mais recalculava: depois do login o guard continuava vendo `false` e
+   * devolvia o usuário para a tela de entrar, no meio da compra.
+   */
+  private readonly token = signal<string | null>(
+    localStorage.getItem(CustomerAuthService.TOKEN_KEY),
+  );
+
   readonly currentCustomer = signal<Customer | null>(this.readCached());
-  readonly isAuthenticated = computed(() => !!this.getToken());
+  readonly isAuthenticated = computed(() => !!this.token());
   readonly needsEmailVerification = computed(() => {
     const customer = this.currentCustomer();
     return !!customer && !customer.email_verified_at;
@@ -89,7 +102,7 @@ export class CustomerAuthService {
   }
 
   getToken(): string | null {
-    return localStorage.getItem(CustomerAuthService.TOKEN_KEY);
+    return this.token();
   }
 
   /**
@@ -111,6 +124,7 @@ export class CustomerAuthService {
 
   private store(res: CustomerAuthResponse): void {
     localStorage.setItem(CustomerAuthService.TOKEN_KEY, res.access_token);
+    this.token.set(res.access_token);
     this.cacheCustomer(res.customer);
   }
 
@@ -122,6 +136,7 @@ export class CustomerAuthService {
   private clear(): void {
     localStorage.removeItem(CustomerAuthService.TOKEN_KEY);
     localStorage.removeItem(CustomerAuthService.CUSTOMER_KEY);
+    this.token.set(null);
     this.currentCustomer.set(null);
   }
 
