@@ -10,6 +10,7 @@ import { NavbarComponent } from '../../../shared/components/navbar/navbar';
 import { SafeHtmlPipe } from '../../../shared/pipes/safe-html.pipe';
 import { EventCoverBannerComponent } from '../../../shared/components/event-cover-banner/event-cover-banner';
 import { TenantService } from '../../../core/services/tenant';
+import { TicketShowcaseComponent } from '../ticket-showcase/ticket-showcase';
 
 @Component({
   selector: 'app-event-details',
@@ -21,6 +22,7 @@ import { TenantService } from '../../../core/services/tenant';
     NgxMaskDirective,
     SafeHtmlPipe,
     EventCoverBannerComponent,
+    TicketShowcaseComponent,
   ],
   templateUrl: './event-details.html',
   styleUrl: './event-details.css',

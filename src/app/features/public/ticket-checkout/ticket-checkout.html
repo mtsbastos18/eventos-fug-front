@@ -1,0 +1,74 @@
+<app-navbar></app-navbar>
+
+<div class="min-h-screen bg-gray-50 py-10">
+  <div class="max-w-3xl mx-auto px-4">
+
+    <button type="button" (click)="back()" class="text-green-600 hover:text-green-900 text-sm font-medium mb-6">
+      &larr; Voltar para o evento
+    </button>
+
+    <ng-container *ngIf="cart() as currentCart">
+      <h1 class="text-3xl font-extrabold text-gray-900 mb-1">Quem vai ao evento?</h1>
+      <p class="text-gray-500 mb-8">{{ currentCart.eventTitle }}</p>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div formArrayName="holders" class="space-y-5">
+          <div *ngFor="let holder of holders.controls; let i = index" [formGroupName]="i"
+            class="bg-white rounded-lg shadow-md p-6">
+
+            <div class="flex items-baseline justify-between mb-4">
+              <h2 class="font-semibold text-gray-900">Ingresso {{ i + 1 }}</h2>
+              <span class="text-sm text-gray-500">
+                {{ holder.value.typeName }} — {{ holder.value.batchName }}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nome completo</label>
+                <input type="text" formControlName="name"
+                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">CPF</label>
+                <input type="text" formControlName="document" mask="000.000.000-00" [dropSpecialCharacters]="false"
+                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Telefone <span class="text-gray-400">(opcional)</span></label>
+                <input type="text" formControlName="phone" mask="(00) 00000-0000" [dropSpecialCharacters]="false"
+                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
+                <input type="email" formControlName="email"
+                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
+                <p class="text-xs text-gray-400 mt-1">É para cá que vai o ingresso com o QR Code.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6 mt-6">
+          <div class="flex items-center justify-between mb-5">
+            <span class="text-gray-600">Total</span>
+            <span class="text-2xl font-bold text-gray-900">R$ {{ total() | number:'1.2-2' }}</span>
+          </div>
+
+          <button type="submit" [disabled]="isSubmitting()"
+            class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-md disabled:opacity-60">
+            {{ isSubmitting() ? 'Processando…' : (total() > 0 ? 'Ir para o pagamento' : 'Confirmar inscrição') }}
+          </button>
+
+          <p *ngIf="total() > 0" class="text-xs text-gray-400 text-center mt-3">
+            Você será levado ao Mercado Pago. Seus ingressos ficam reservados por 30 minutos.
+          </p>
+        </div>
+      </form>
+    </ng-container>
+
+  </div>
+</div>

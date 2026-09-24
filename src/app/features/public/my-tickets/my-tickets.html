@@ -1,0 +1,56 @@
+<app-navbar></app-navbar>
+
+<div class="min-h-screen bg-gray-50 py-10">
+  <div class="max-w-3xl mx-auto px-4">
+
+    <div class="flex items-start justify-between mb-8">
+      <div>
+        <h1 class="text-3xl font-extrabold text-gray-900">Meus ingressos</h1>
+        <p *ngIf="customer() as me" class="text-gray-500 mt-1">{{ me.name }} · {{ me.email }}</p>
+      </div>
+      <button type="button" (click)="logout()" class="text-sm text-gray-500 hover:text-gray-800">Sair</button>
+    </div>
+
+    <!-- Aviso não-bloqueante: comprar não exige e-mail confirmado (§14.4), mas
+         o ingresso viaja por e-mail, então vale lembrar. -->
+    <div *ngIf="needsVerification()" class="bg-orange-50 border border-orange-200 rounded-md p-4 mb-6">
+      <p class="text-sm text-orange-800">
+        Seu e-mail ainda não foi confirmado.
+        <button type="button" (click)="resendVerification()" class="font-semibold underline">
+          Reenviar o link
+        </button>
+      </p>
+    </div>
+
+    <div *ngIf="isLoading()" class="flex justify-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+    </div>
+
+    <div *ngIf="!isLoading() && all().length === 0" class="bg-white rounded-lg shadow-md p-10 text-center">
+      <p class="text-gray-500 mb-4">Você ainda não tem ingressos.</p>
+      <a [routerLink]="['/e', tenantSlug]" class="text-green-600 font-medium hover:underline">
+        Ver eventos disponíveis
+      </a>
+    </div>
+
+    <div *ngFor="let group of byTenant()" class="mb-8">
+      <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-3">{{ group.name }}</h2>
+
+      <div class="space-y-4">
+        <div *ngFor="let ticket of group.tickets" class="bg-white rounded-lg shadow-md p-5 flex items-center gap-5">
+          <app-qr-code [value]="'urn:uuid:' + ticket.qr_token" [sizePx]="96"></app-qr-code>
+
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-gray-900 truncate">{{ ticket.event?.title }}</p>
+            <p class="text-sm text-gray-500">
+              {{ ticket.event?.date | date:'dd/MM/yyyy':'UTC' }} · {{ ticket.event?.location }}
+            </p>
+            <p class="text-sm text-gray-700 mt-2">{{ ticket.holder_name }}</p>
+            <p class="text-xs text-gray-400">{{ ticket.code }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

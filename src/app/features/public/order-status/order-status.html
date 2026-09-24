@@ -1,0 +1,100 @@
+<app-navbar></app-navbar>
+
+<div class="min-h-screen bg-gray-50 py-10">
+  <div class="max-w-2xl mx-auto px-4">
+
+    <div *ngIf="isLoading()" class="flex justify-center py-20">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+    </div>
+
+    <ng-container *ngIf="!isLoading() && order() as currentOrder">
+      <div class="bg-white rounded-lg shadow-md p-8">
+
+        <p class="text-sm text-gray-400 mb-1">Pedido {{ currentOrder.code }}</p>
+        <h1 class="text-2xl font-extrabold text-gray-900 mb-1">{{ currentOrder.event?.title }}</h1>
+        <p class="text-gray-500 mb-6">
+          {{ currentOrder.quantity }} ingresso{{ currentOrder.quantity > 1 ? 's' : '' }} ·
+          R$ {{ currentOrder.total | number:'1.2-2' }}
+        </p>
+
+        <!-- AGUARDANDO PAGAMENTO -->
+        <div *ngIf="currentOrder.status === 'pending'" class="bg-orange-50 border border-orange-200 rounded-md p-5 mb-6">
+          <p class="font-semibold text-orange-800 mb-1">Aguardando pagamento</p>
+          <p *ngIf="minutesLeft() !== null && minutesLeft()! > 0" class="text-sm text-orange-700">
+            Seus ingressos estão reservados por mais
+            {{ minutesLeft() }} minuto{{ minutesLeft()! > 1 ? 's' : '' }}.
+          </p>
+          <p *ngIf="minutesLeft() === 0" class="text-sm text-orange-700">
+            A reserva expirou. Se você já pagou, aguarde alguns instantes — a confirmação pode demorar um pouco.
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-3 mt-4">
+            <button *ngIf="currentOrder.checkout_url" type="button" (click)="payAgain()"
+              class="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 rounded-md">
+              Pagar agora
+            </button>
+            <button type="button" (click)="cancel()" [disabled]="isCancelling()"
+              class="flex-1 border border-gray-300 text-gray-700 font-semibold py-2.5 rounded-md disabled:opacity-60">
+              Desistir do pedido
+            </button>
+          </div>
+        </div>
+
+        <!-- PAGO -->
+        <div *ngIf="isPaid()" class="bg-green-50 border border-green-200 rounded-md p-5 mb-6">
+          <p class="font-semibold text-green-800 mb-1">
+            {{ currentOrder.status === 'paid' ? 'Pedido confirmado' : 'Pagamento recebido' }}
+          </p>
+          <p *ngIf="currentOrder.status === 'paid'" class="text-sm text-green-700">
+            Cada participante recebeu o ingresso no e-mail informado na compra.
+          </p>
+          <p *ngIf="currentOrder.status === 'paid_pending_review'" class="text-sm text-green-700">
+            Recebemos seu pagamento, mas precisamos confirmar a disponibilidade. O organizador entrará em contato.
+          </p>
+        </div>
+
+        <!-- DESFECHOS FINAIS -->
+        <div *ngIf="currentOrder.status === 'expired' || currentOrder.status === 'cancelled' || currentOrder.status === 'failed'"
+          class="bg-gray-100 border border-gray-200 rounded-md p-5 mb-6">
+          <p class="font-semibold text-gray-700 mb-1">{{ currentOrder.status_label }}</p>
+          <p class="text-sm text-gray-600">
+            Os ingressos voltaram a ficar disponíveis. Você pode fazer um novo pedido.
+          </p>
+          <a [routerLink]="['/e', tenantSlug, 'inscricao', currentOrder.event?.id]"
+            class="inline-block mt-4 text-green-600 font-medium hover:underline">
+            Ver ingressos do evento
+          </a>
+        </div>
+
+        <div *ngIf="currentOrder.status === 'refunded' || currentOrder.status === 'charged_back'"
+          class="bg-gray-100 border border-gray-200 rounded-md p-5 mb-6">
+          <p class="font-semibold text-gray-700">{{ currentOrder.status_label }}</p>
+          <p class="text-sm text-gray-600">Os ingressos deste pedido não são mais válidos.</p>
+        </div>
+
+        <!-- INGRESSOS -->
+        <div *ngIf="isPaid()" class="border-t pt-6">
+          <h2 class="font-semibold text-gray-900 mb-4">Seus ingressos</h2>
+
+          <div class="space-y-4">
+            <div *ngFor="let ticket of currentOrder.tickets"
+              class="flex items-center gap-4 border rounded-lg p-4">
+              <app-qr-code *ngIf="ticket.qr_token" [value]="'urn:uuid:' + ticket.qr_token" [sizePx]="96"></app-qr-code>
+              <div class="min-w-0">
+                <p class="font-medium text-gray-900 truncate">{{ ticket.holder_name }}</p>
+                <p class="text-sm text-gray-500">{{ ticket.code }}</p>
+              </div>
+            </div>
+          </div>
+
+          <a [routerLink]="['/e', tenantSlug, 'minha-conta', 'ingressos']"
+            class="inline-block mt-6 text-green-600 font-medium hover:underline">
+            Ver todos os meus ingressos
+          </a>
+        </div>
+
+      </div>
+    </ng-container>
+
+  </div>
+</div>

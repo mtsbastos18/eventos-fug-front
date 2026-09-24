@@ -1,0 +1,76 @@
+<div class="bg-white rounded-lg shadow-md p-6">
+  <h3 class="text-xl font-bold text-gray-900 mb-5">Ingressos</h3>
+
+  <div *ngIf="isLoading()" class="flex justify-center py-8">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+  </div>
+
+  <ng-container *ngIf="!isLoading() && showcase() as data">
+
+    <p *ngIf="data.ticket_types.length === 0" class="text-sm text-gray-500 py-4">
+      Os ingressos deste evento ainda não estão disponíveis.
+    </p>
+
+    <div class="space-y-4">
+      <div *ngFor="let offer of data.ticket_types" class="border rounded-lg p-4"
+        [class.opacity-60]="!offer.current_batch">
+
+        <div class="flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <p class="font-semibold text-gray-900">{{ offer.name }}</p>
+            <p *ngIf="offer.description" class="text-sm text-gray-500 mt-0.5">{{ offer.description }}</p>
+
+            <ng-container *ngIf="offer.current_batch as batch">
+              <p class="text-sm text-gray-500 mt-1">{{ batch.name }}</p>
+              <p class="text-lg font-bold text-gray-900 mt-1">
+                <span *ngIf="!batch.is_free">R$ {{ batch.price | number:'1.2-2' }}</span>
+                <span *ngIf="batch.is_free" class="text-green-600">Gratuito</span>
+              </p>
+              <!-- Só avisa quando é pouco: número exato de saldo alto vira ruído. -->
+              <p *ngIf="batch.available <= 10" class="text-xs text-orange-600 mt-1">
+                Restam {{ batch.available }}
+              </p>
+            </ng-container>
+
+            <ng-container *ngIf="!offer.current_batch">
+              <p class="text-sm font-medium text-gray-500 mt-2">{{ offer.status_label }}</p>
+              <p *ngIf="offer.next_batch as next" class="text-xs text-gray-400 mt-1">
+                Próximo lote: {{ next.name }} — R$ {{ next.price | number:'1.2-2' }}
+              </p>
+            </ng-container>
+          </div>
+
+          <div *ngIf="offer.current_batch" class="flex items-center gap-3 shrink-0">
+            <button type="button" (click)="decrement(offer)" [disabled]="quantityFor(offer) === 0"
+              class="w-9 h-9 rounded-full border border-gray-300 text-lg leading-none disabled:opacity-40"
+              aria-label="Remover um ingresso">&minus;</button>
+            <span class="w-6 text-center font-semibold">{{ quantityFor(offer) }}</span>
+            <button type="button" (click)="increment(offer)" [disabled]="quantityFor(offer) >= maxFor(offer)"
+              class="w-9 h-9 rounded-full border border-gray-300 text-lg leading-none disabled:opacity-40"
+              aria-label="Adicionar um ingresso">+</button>
+          </div>
+        </div>
+
+        <p *ngIf="offer.current_batch && quantityFor(offer) >= maxFor(offer) && maxFor(offer) > 0"
+          class="text-xs text-gray-400 mt-2">
+          Máximo de {{ maxFor(offer) }} por pedido.
+        </p>
+      </div>
+    </div>
+
+    <div *ngIf="totalQuantity() > 0" class="mt-6 pt-5 border-t">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-sm text-gray-600">
+          {{ totalQuantity() }} ingresso{{ totalQuantity() > 1 ? 's' : '' }}
+        </span>
+        <span class="text-xl font-bold text-gray-900">R$ {{ total() | number:'1.2-2' }}</span>
+      </div>
+
+      <button type="button" (click)="proceed()"
+        class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-md">
+        Continuar
+      </button>
+    </div>
+
+  </ng-container>
+</div>

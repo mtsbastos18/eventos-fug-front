@@ -1,4 +1,6 @@
 export interface EventModel {
+  /** Evento com vitrine de ingressos (SDD-venda-ingressos §6.9). */
+  sells_tickets?: boolean;
   id: number;
   title: string;
   subtitle?: string;

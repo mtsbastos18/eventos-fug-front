@@ -23,6 +23,12 @@ import { TenantPickerComponent } from './features/admin/tenant-picker/tenant-pic
 import { NoTenantComponent } from './features/admin/no-tenant/no-tenant';
 import { TenantManagementComponent } from './features/admin/tenant-management/tenant-management';
 import { tenantResolver } from './core/resolvers/tenant.resolver';
+import { CustomerAuthComponent } from './features/public/customer-auth/customer-auth';
+import { TicketCheckoutComponent } from './features/public/ticket-checkout/ticket-checkout';
+import { OrderStatusComponent } from './features/public/order-status/order-status';
+import { MyTicketsComponent } from './features/public/my-tickets/my-tickets';
+import { customerGuard } from './core/guards/customer-guard';
+import { CustomerPasswordComponent } from './features/public/customer-password/customer-password';
 
 export const routes: Routes = [
   {
@@ -33,9 +39,28 @@ export const routes: Routes = [
       { path: 'inscricao/:id', component: EventDetailsComponent },
       { path: 'eventos-passados/:id', component: PastEventComponent },
       { path: 'certificado/:token', component: PublicCertificateComponent },
+
+      // Conta do participante (SDD-venda-ingressos §8.1). Fica sob o path do
+      // cliente para herdar a identidade visual dele, mas a sessão é global:
+      // o mesmo login vale em qualquer organizador (decisão D2).
+      { path: 'entrar', component: CustomerAuthComponent },
+      { path: 'criar-conta', component: CustomerAuthComponent },
+      { path: 'recuperar-senha', component: CustomerPasswordComponent },
+
+      // Compra. O checkout exige conta; o guard preserva a seleção de
+      // ingressos para a pessoa voltar exatamente para onde estava.
+      { path: 'checkout', component: TicketCheckoutComponent, canActivate: [customerGuard] },
+      { path: 'pedido/:code', component: OrderStatusComponent, canActivate: [customerGuard] },
+      { path: 'minha-conta/ingressos', component: MyTicketsComponent, canActivate: [customerGuard] },
     ],
   },
   { path: '', component: PlatformHomeComponent },
+
+  // Fora do path do cliente: os e-mails de conta são da PLATAFORMA (decisão
+  // D11) e não sabem de qual organizador a pessoa veio. É para cá que apontam
+  // os links de `redefinir-senha` e `verificar-email`.
+  { path: 'redefinir-senha', component: CustomerPasswordComponent },
+  { path: 'verificar-email', component: CustomerPasswordComponent },
   { path: 'cliente-nao-encontrado', component: TenantNotFoundComponent },
   { path: 'login', component: LoginComponent },
   { path: 'definir-senha', component: SetPasswordComponent },
