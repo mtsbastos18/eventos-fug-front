@@ -89,128 +89,15 @@
                     <app-ticket-showcase [tenantSlug]="tenantSlug" [eventId]="event.id"></app-ticket-showcase>
                 </div>
 
+                <!-- Evento sem ingressos cadastrados. O formulário de inscrição
+                     por código de 6 dígitos saiu em 2026-09-24 junto com o fluxo
+                     antigo (decisão D12): toda inscrição passa por ingresso. -->
                 <div *ngIf="!event.sells_tickets" class="bg-white rounded-lg shadow-md p-6 sticky top-6">
-                    <h3 class="text-xl font-bold text-gray-900 mb-4 border-b pb-3">Garanta sua Vaga</h3>
-
-                    <div *ngIf="isSoldOut" class="bg-yellow-50 text-yellow-800 p-4 rounded-md text-center">
-                        <p class="font-medium text-lg">Vagas Esgotadas!</p>
-                        <p class="text-sm mt-1">Este evento atingiu a capacidade máxima.</p>
-                    </div>
-
-                    <!-- Step 1: Pré-Registro -->
-                    <form *ngIf="!isSoldOut && registrationStep === 'form'" [formGroup]="registrationForm"
-                        (ngSubmit)="onSubmit()" class="space-y-4">
-
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
-                            <input type="text" formControlName="name"
-                                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
-                            <span *ngIf="registrationForm.get('name')?.invalid && registrationForm.get('name')?.touched"
-                                class="text-red-500 text-xs mt-1">Nome é obrigatório (mín. 3 chars).</span>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
-                            <input type="email" formControlName="email"
-                                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
-                            <span
-                                *ngIf="registrationForm.get('email')?.invalid && registrationForm.get('email')?.touched"
-                                class="text-red-500 text-xs mt-1">E-mail válido é obrigatório.</span>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Empresa</label>
-                            <input type="text" formControlName="company"
-                                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Cargo</label>
-                            <input type="text" formControlName="position"
-                                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Cidade</label>
-                            <input type="text" formControlName="city"
-                                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">CPF</label>
-                            <input type="text" formControlName="cpf" mask="000.000.000-00" placeholder="000.000.000-00"
-                                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
-                            <span *ngIf="registrationForm.get('cpf')?.invalid && registrationForm.get('cpf')?.touched"
-                                class="text-red-500 text-xs mt-1">CPF inválido.</span>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
-                            <input type="text" formControlName="phone" mask="(00) 0000-0000||(00) 0 0000-0000"
-                                placeholder="(00) 00000-0000"
-                                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500">
-                            <span
-                                *ngIf="registrationForm.get('phone')?.invalid && registrationForm.get('phone')?.touched"
-                                class="text-red-500 text-xs mt-1">Telefone inválido.</span>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Informações adicionais</label>
-                            <textarea formControlName="additional_info" rows="3" maxlength="300"
-                                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"></textarea>
-                            <span
-                                *ngIf="registrationForm.get('additional_info')?.invalid && registrationForm.get('additional_info')?.touched"
-                                class="text-red-500 text-xs mt-1">Máximo de 300 caracteres.</span>
-                        </div>
-
-                        <button type="submit" [disabled]="registrationForm.invalid || isSubmitting"
-                            class="w-full mt-4 py-3 px-4 bg-green-600 text-white font-medium rounded hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:bg-green-400 transition-colors">
-                            {{ isSubmitting ? 'Processando...' : 'Confirmar Inscrição' }}
-                        </button>
-                    </form>
-
-                    <!-- Step 2: Verificação do Código -->
-                    <form *ngIf="!isSoldOut && registrationStep === 'verification'" [formGroup]="verifyForm"
-                        (ngSubmit)="onVerify()" class="space-y-4">
-                        <div class="bg-green-50 p-4 rounded-md mb-4 text-sm text-green-800">
-                            Enviamos um código de verificação para <strong>{{ registeredEmail }}</strong>. Insira-o
-                            abaixo para confirmar sua inscrição.
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Código de Verificação</label>
-                            <input type="text" formControlName="code" mask="000000" placeholder="000000"
-                                class="w-full text-center tracking-widest text-2xl font-mono border border-gray-300 rounded px-3 py-3 focus:outline-none focus:ring-2 focus:ring-green-500">
-                            <span *ngIf="verifyForm.get('code')?.invalid && verifyForm.get('code')?.touched"
-                                class="text-red-500 text-xs mt-1 block text-center">Insira um código válido de 6
-                                dígitos.</span>
-                        </div>
-
-                        <button type="submit" [disabled]="verifyForm.invalid || isVerifying"
-                            class="w-full mt-4 py-3 px-4 bg-green-600 text-white font-medium rounded hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:bg-green-400 transition-colors">
-                            {{ isVerifying ? 'Verificando...' : 'Confirmar Código' }}
-                        </button>
-
-                        <button type="button" (click)="registrationStep = 'form'"
-                            class="w-full mt-2 text-sm text-gray-500 hover:text-gray-700 underline text-center block focus:outline-none">
-                            Voltar e corrigir e-mail
-                        </button>
-                    </form>
-
-                    <form *ngIf="!isSoldOut && registrationStep === 'confirmation'" [formGroup]="verifyForm"
-                        (ngSubmit)="onVerify()" class="space-y-4">
-                        <div class="bg-green-50 p-4 rounded-md mb-4 text-sm text-green-800">
-                            Sua inscrição foi realizada com sucesso!
-                            Você reberá um e-mail confirmando sua participação. Caso não receba, verifique sua
-                            caixa de spam ou entre em contato conosco.
-                        </div>
-
-                        <button type="button" (click)="registrationStep = 'form'"
-                            class="w-full mt-2 text-sm text-gray-500 hover:text-gray-700 underline text-center block focus:outline-none">
-                            Voltar
-                        </button>
-                    </form>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">Inscrições</h3>
+                    <p class="text-gray-500 text-sm">
+                        As inscrições para este evento ainda não foram abertas.
+                        Volte em breve para garantir o seu ingresso.
+                    </p>
                 </div>
             </div>
 

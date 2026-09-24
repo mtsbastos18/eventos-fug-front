@@ -45,14 +45,6 @@ export class EventService {
     return this.http.get<EventModel>(`${this.publicBase}/events/${id}`);
   }
 
-  registerParticipant(data: Participant): Observable<any> {
-    return this.http.post(`${this.publicBase}/events/register`, data);
-  }
-
-  verifyParticipant(data: { email: string; event_id: number; code: string }): Observable<any> {
-    return this.http.post(`${this.publicBase}/events/register/verify`, data);
-  }
-
   getDashboardMetrics(): Observable<any> {
     return this.http.get(`${this.apiUrl}/admin/events/dashboard`);
   }
