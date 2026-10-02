@@ -63,6 +63,26 @@ export class TicketShowcaseComponent implements OnInit {
     this.selection.update((s) => ({ ...s, [offer.id]: current - 1 }));
   }
 
+  /**
+   * Aparência do cartão conforme o estado.
+   *
+   * Num método, e não em várias ligações `[class.x]`: duas ligações para a
+   * mesma classe se atropelam, e `[class.hover:border-green-600]` não funciona
+   * porque o nome tem dois-pontos.
+   */
+  cardClasses(offer: TicketTypeOffer): string {
+    if (!offer.current_batch) {
+      return 'border-gray-300 opacity-70';
+    }
+
+    // Borda de 2px em vez de borda + ring: `ring-green-600` não está entre as
+    // classes que o tema remapeia para a cor do cliente, e pintava verde
+    // literal por cima de um tenant azul.
+    return this.quantityFor(offer) > 0
+      ? 'border-2 border-green-600 bg-gray-50'
+      : 'border border-gray-300 hover:border-green-600';
+  }
+
   total(): number {
     const data = this.showcase();
     if (!data) return 0;
