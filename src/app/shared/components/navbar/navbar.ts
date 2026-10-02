@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
+import { CustomerAuthService } from '../../../core/services/customer-auth';
 import { TenantService } from '../../../core/services/tenant';
 import { TenantThemeService } from '../../../core/services/tenant-theme';
 import { BrandLogoComponent } from '../brand-logo/brand-logo';
@@ -14,6 +15,7 @@ import { BrandLogoComponent } from '../brand-logo/brand-logo';
 })
 export class NavbarComponent {
   authService = inject(AuthService);
+  customerAuth = inject(CustomerAuthService);
   tenantService = inject(TenantService);
   private theme = inject(TenantThemeService);
   router = inject(Router);
@@ -21,6 +23,26 @@ export class NavbarComponent {
   get homeLink(): string {
     const tenant = this.tenantService.currentTenant();
     return tenant ? `/e/${tenant.slug}` : '/';
+  }
+
+  /**
+   * Dentro do site de um cliente, quem navega é o PARTICIPANTE, não o
+   * organizador. O botão do cabeçalho leva à conta dele, e não ao painel
+   * administrativo — que continua acessível pela home da plataforma.
+   */
+  get isTenantContext(): boolean {
+    return !!this.tenantService.currentTenant();
+  }
+
+  get accountLink(): string {
+    const tenant = this.tenantService.currentTenant();
+    return `/e/${tenant?.slug}/minha-conta/ingressos`;
+  }
+
+  /** Só o primeiro nome: o cabeçalho é estreito e o resto não acrescenta. */
+  get customerFirstName(): string | null {
+    const name = this.customerAuth.currentCustomer()?.name;
+    return name ? name.split(' ')[0] : null;
   }
 
   logout() {
