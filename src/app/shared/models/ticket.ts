@@ -90,7 +90,8 @@ export interface Order {
 
 export interface MyTicket {
   code: string;
-  qr_token: string;
+  /** Nulo enquanto o ingresso não for válido (pedido em revisão, estornado...). */
+  qr_token: string | null;
   status: string;
   holder_name: string;
   order_code: string;

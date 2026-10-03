@@ -38,7 +38,12 @@
 
       <div class="space-y-4">
         <div *ngFor="let ticket of group.tickets" class="bg-white rounded-lg shadow-md p-5 flex items-center gap-5">
-          <app-qr-code [value]="'urn:uuid:' + ticket.qr_token" [sizePx]="96"></app-qr-code>
+          <app-qr-code *ngIf="ticket.qr_token; else noQr" [value]="'urn:uuid:' + ticket.qr_token" [sizePx]="96"></app-qr-code>
+          <ng-template #noQr>
+            <div class="w-24 h-24 shrink-0 rounded-md bg-gray-100 border border-gray-300 flex items-center justify-center p-2 text-center">
+              <span class="text-xs text-gray-500">Ingresso ainda não liberado</span>
+            </div>
+          </ng-template>
 
           <div class="min-w-0 flex-1">
             <p class="font-semibold text-gray-900 truncate">{{ ticket.event?.title }}</p>

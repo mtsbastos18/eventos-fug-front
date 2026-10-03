@@ -22,7 +22,18 @@ export class TenantService {
   private authService = inject(AuthService);
   private theme = inject(TenantThemeService);
 
-  /** Tenant ativo — Branding (páginas públicas) ou Tenant completo (admin, após switch). */
+  /**
+   * Cliente ATIVO DO ADMIN — o do switch-tenant, persistido no localStorage.
+   * É dele que sai o `X-Tenant-Id`. O site público nunca escreve aqui: antes
+   * escrevia, e abrir `/e/outro-cliente` trocava o cliente do painel (cores,
+   * logo e o header das requisições do admin).
+   */
+  readonly adminTenant = signal<Tenant | Branding | null>(this.readCachedTenant());
+
+  /**
+   * Cliente EM EXIBIÇÃO — o da página pública aberta (Branding) ou, no painel,
+   * o próprio cliente do admin. Só memória: o admin o restaura ao entrar.
+   */
   readonly currentTenant = signal<Branding | Tenant | null>(this.readCachedTenant());
 
   /** Clientes aos quais o usuário logado tem acesso (preenchido no login/my-tenants). */
@@ -70,10 +81,34 @@ export class TenantService {
     );
   }
 
+  /** Define o cliente ativo do admin (login/switch-tenant) e aplica o tema dele. */
   setCurrentTenant(tenant: Branding | Tenant): void {
+    this.adminTenant.set(tenant);
     this.currentTenant.set(tenant);
     localStorage.setItem('tenant', JSON.stringify(tenant));
     this.theme.apply(tenant);
+  }
+
+  /** Exibe um cliente no site público sem tocar no cliente ativo do admin. */
+  showPublicTenant(branding: Branding): void {
+    this.currentTenant.set(branding);
+    this.theme.apply(branding);
+  }
+
+  /**
+   * Volta a exibir o cliente do admin. Chamado ao entrar no painel: cobre o
+   * F5 (o tema não sobrevive ao reload — o switch-tenant recarrega a página
+   * de propósito) e a volta de uma página pública de outro cliente.
+   */
+  restoreAdminTenant(): void {
+    const tenant = this.adminTenant();
+    this.currentTenant.set(tenant);
+
+    if (tenant) {
+      this.theme.apply(tenant);
+    } else {
+      this.theme.reset();
+    }
   }
 
   reload(): void {
@@ -81,6 +116,7 @@ export class TenantService {
   }
 
   clear(): void {
+    this.adminTenant.set(null);
     this.currentTenant.set(null);
     this.availableTenants.set([]);
     localStorage.removeItem('tenant');

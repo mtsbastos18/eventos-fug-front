@@ -93,10 +93,12 @@
       <option value="">Todos os status</option>
       <option value="paid">Pago</option>
       <option value="pending">Aguardando pagamento</option>
-      <option value="paid_pending_review">Requer atenção</option>
+      <option value="paid_pending_review">Pago — requer atenção</option>
       <option value="refunded">Estornado</option>
       <option value="expired">Expirado</option>
       <option value="failed">Não aprovado</option>
+      <option value="cancelled">Cancelado</option>
+      <option value="charged_back">Chargeback</option>
     </select>
     <button type="button" (click)="applyFilters()"
       class="bg-gray-100 text-gray-700 text-sm font-medium px-4 py-2 rounded">Filtrar</button>
@@ -138,7 +140,7 @@
           </td>
           <td class="px-4 py-3">
             <span class="text-xs px-2 py-0.5 rounded-full" [class]="statusBadgeClass(order.status)">
-              {{ order.status }}
+              {{ statusLabel(order.status) }}
             </span>
           </td>
           <td class="px-4 py-3 text-right">

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
@@ -12,7 +12,7 @@ import { BrandLogoComponent } from '../brand-logo/brand-logo';
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.css',
 })
-export class AdminLayoutComponent {
+export class AdminLayoutComponent implements OnInit {
   authService = inject(AuthService);
   tenantService = inject(TenantService);
   private theme = inject(TenantThemeService);
@@ -21,6 +21,10 @@ export class AdminLayoutComponent {
   mobileOpen = false;
   tenantMenuOpen = false;
   switching = false;
+
+  ngOnInit(): void {
+    this.tenantService.restoreAdminTenant();
+  }
 
   get isMaster(): boolean {
     return this.authService.isMaster();

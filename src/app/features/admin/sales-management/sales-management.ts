@@ -178,6 +178,20 @@ export class SalesManagementComponent implements OnInit {
     });
   }
 
+  /** Mesmos rótulos de `OrderStatus::label()` no backend. */
+  statusLabel(status: string): string {
+    return {
+      pending: 'Aguardando pagamento',
+      paid: 'Pago',
+      paid_pending_review: 'Pago — requer atenção',
+      expired: 'Expirado',
+      cancelled: 'Cancelado',
+      refunded: 'Estornado',
+      failed: 'Não aprovado',
+      charged_back: 'Chargeback',
+    }[status] ?? status;
+  }
+
   statusBadgeClass(status: string): string {
     return {
       paid: 'bg-green-100 text-green-800',

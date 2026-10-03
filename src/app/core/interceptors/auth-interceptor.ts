@@ -50,7 +50,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // O header de tenant só faz sentido no admin: nas rotas públicas o cliente
   // vem no próprio path (`/t/{slug}/...`).
   if (!forCustomer) {
-    const activeTenant = tenantService.currentTenant();
+    // `adminTenant`, e não `currentTenant`: este muda ao abrir o site público
+    // de outro cliente, e o painel passaria a operar no cliente errado.
+    const activeTenant = tenantService.adminTenant();
     const tenantId = activeTenant && 'id' in activeTenant ? activeTenant.id : undefined;
     if (tenantId) {
       headers['X-Tenant-Id'] = String(tenantId);

@@ -75,8 +75,8 @@ export class TicketCheckoutComponent implements OnInit {
               isFirst ? (customer?.email ?? '') : '',
               [Validators.required, Validators.email],
             ],
-            document: [isFirst ? (customer?.document ?? '') : '', [Validators.required]],
-            phone: [isFirst ? (customer?.phone ?? '') : '', [Validators.required]],
+            document: [isFirst ? applyMask(customer?.document, '###.###.###-##') : '', [Validators.required]],
+            phone: [isFirst ? applyMask(customer?.phone, '(##) #####-####') : '', [Validators.required]],
             // Empresa, cargo e cidade vão para a etiqueta de credenciamento e
             // para a exportação do organizador — mesma exigência que o
             // formulário de inscrição anterior fazia.
@@ -92,7 +92,6 @@ export class TicketCheckoutComponent implements OnInit {
 
   submit(): void {
     if (this.form.invalid) {
-      console.log('form invalid', this.form.value, this.form.errors);
       this.form.markAllAsTouched();
       this.toastr.error('Preencha os dados de todos os ingressos.');
       return;
@@ -160,4 +159,20 @@ export class TicketCheckoutComponent implements OnInit {
   back(): void {
     this.router.navigate(['/e', this.tenantSlug, 'inscricao', this.cart()?.eventId]);
   }
+}
+
+/**
+ * Formata o valor pré-preenchido no mesmo formato da máscara do campo.
+ *
+ * Os inputs usam `[dropSpecialCharacters]="false"`, então o validador do
+ * ngx-mask espera o valor COM pontuação. O backend devolve só dígitos: o campo
+ * exibia o CPF formatado, mas o controle guardava `86190806015` e acusava
+ * erro de máscara até a pessoa apagar e redigitar um caractere.
+ */
+export function applyMask(value: string | null | undefined, pattern: string): string {
+  const digits = (value ?? '').replace(/\D/g, '');
+  if (digits.length !== pattern.split('#').length - 1) return value ?? '';
+
+  let i = 0;
+  return pattern.replace(/#/g, () => digits[i++]);
 }

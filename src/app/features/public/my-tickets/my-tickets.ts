@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { CustomerAuthService } from '../../../core/services/customer-auth';
 import { TicketService } from '../../../core/services/ticket';
@@ -24,6 +24,7 @@ export class MyTicketsComponent implements OnInit {
   private tickets = inject(TicketService);
   private customerAuth = inject(CustomerAuthService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private toastr = inject(ToastrService);
 
   tenantSlug = '';
@@ -67,5 +68,8 @@ export class MyTicketsComponent implements OnInit {
   logout(): void {
     this.customerAuth.logout();
     this.toastr.info('Sessão encerrada.');
+    // A tela é protegida pelo customerGuard, que só roda na navegação: sem
+    // sair daqui, a lista de ingressos continuaria à mostra depois do logout.
+    this.router.navigate(['/e', this.tenantSlug]);
   }
 }

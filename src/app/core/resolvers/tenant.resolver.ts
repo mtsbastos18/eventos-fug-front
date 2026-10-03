@@ -20,7 +20,7 @@ export const tenantResolver: ResolveFn<Branding | null> = (route) => {
 
   return tenantService.getBranding(slug).pipe(
     map((branding) => {
-      tenantService.setCurrentTenant(branding);
+      tenantService.showPublicTenant(branding);
       return branding;
     }),
     catchError(() => {

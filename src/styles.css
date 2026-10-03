@@ -141,13 +141,61 @@
 }
 
 .disabled\:bg-blue-400:disabled,
-.disabled\:bg-green-400:disabled {
+.disabled\:bg-green-400:disabled,
+.disabled\:bg-green-300:disabled {
     /* Versão clara da cor do tenant, para estado desabilitado. */
     background-color: color-mix(in srgb, var(--primary-dark) 35%, white) !important;
 }
 
 .hover\:border-green-600:hover {
     border-color: var(--primary-dark) !important;
+}
+
+/*
+ * Variantes de verde que escapavam do tema e pintavam o verde literal do
+ * Tailwind por cima da cor do cliente. Os verdes SEMÂNTICOS de sucesso
+ * (bg-green-50/100, text-green-700/800, border-green-200: "Pago", check-in
+ * aceito, "Enviado") ficam de fora de propósito: com um cliente de marca
+ * vermelha, um aviso de sucesso não pode virar vermelho.
+ */
+.group:hover .group-hover\:text-green-600 {
+    color: var(--primary-dark) !important;
+}
+
+.hover\:text-green-700:hover,
+.hover\:text-green-800:hover {
+    color: color-mix(in srgb, var(--primary-dark) 75%, black) !important;
+}
+
+/* Botão de fechar sobre cabeçalho de modal na cor do cliente. */
+.hover\:text-green-200:hover {
+    color: color-mix(in srgb, var(--primary-dark) 25%, white) !important;
+}
+
+.hover\:bg-green-800:hover {
+    background-color: color-mix(in srgb, var(--primary-dark) 75%, black) !important;
+}
+
+.border-green-500 {
+    border-color: var(--primary-dark) !important;
+}
+
+.ring-green-600 {
+    --tw-ring-color: var(--primary-dark) !important;
+}
+
+/* Controles nativos (range, checkbox) desenhados pelo navegador. */
+.accent-green-600 {
+    accent-color: var(--primary-dark) !important;
+}
+
+/* Degradê de capa de evento sem imagem. */
+.from-green-600 {
+    --tw-gradient-from: var(--primary-dark) !important;
+}
+
+.to-green-800 {
+    --tw-gradient-to: color-mix(in srgb, var(--primary-dark) 70%, black) !important;
 }
 
 img[src="logo.svg"] {
