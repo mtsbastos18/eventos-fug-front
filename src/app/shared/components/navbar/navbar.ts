@@ -5,11 +5,10 @@ import { AuthService } from '../../../core/services/auth';
 import { CustomerAuthService } from '../../../core/services/customer-auth';
 import { TenantService } from '../../../core/services/tenant';
 import { TenantThemeService } from '../../../core/services/tenant-theme';
-import { BrandLogoComponent } from '../brand-logo/brand-logo';
 
 @Component({
   selector: 'app-navbar',
-  imports: [CommonModule, RouterLink, BrandLogoComponent],
+  imports: [CommonModule, RouterLink],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
@@ -33,6 +32,17 @@ export class NavbarComponent {
   get isTenantContext(): boolean {
     return !!this.tenantService.currentTenant();
   }
+
+  get tenantName(): string {
+    return this.tenantService.currentTenant()?.name ?? 'Muvens Eventos';
+  }
+
+  get tenantLogo(): string | null {
+    return this.tenantService.currentTenant()?.logo_url ?? null;
+  }
+
+  /** Logo que falhou ao carregar; outro cliente (outra URL) tenta de novo. */
+  failedLogo: string | null = null;
 
   get accountLink(): string {
     const tenant = this.tenantService.currentTenant();

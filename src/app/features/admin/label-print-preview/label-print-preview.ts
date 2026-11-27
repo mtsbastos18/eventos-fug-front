@@ -3,13 +3,13 @@ import { CommonModule } from '@angular/common';
 import { EventService } from '../../../core/services/event';
 import { Participant } from '../../../shared/models/participant';
 import { LABEL_PRINT_JOB_STORAGE_KEY, LabelConfig } from '../../../shared/models/label-print';
-import { QrCodeComponent } from '../../../shared/components/qr-code/qr-code';
+import { ParticipantLabelComponent } from '../../../shared/components/participant-label/participant-label';
 
 type CheckinStatus = 'skipped' | 'pending' | 'done' | 'failed';
 
 @Component({
   selector: 'app-label-print-preview',
-  imports: [CommonModule, QrCodeComponent],
+  imports: [CommonModule, ParticipantLabelComponent],
   templateUrl: './label-print-preview.html',
   styleUrl: './label-print-preview.css',
 })
@@ -77,13 +77,6 @@ export class LabelPrintPreviewComponent implements OnInit {
       return '⚠ Pronto — não foi possível confirmar o check-in automaticamente';
     }
     return '✓ Pronto — clique em Imprimir';
-  }
-
-  displayName(participant: Participant): string {
-    if (this.config?.nameFormat === 'first') {
-      return participant.name.split(' ')[0];
-    }
-    return participant.name;
   }
 
   print(): void {

@@ -1,107 +1,152 @@
-<div class="p-6">
-  <div class="flex items-center justify-between mb-6">
+<div class="admin-page">
+  <div class="page-header">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900">Financeiro</h1>
-      <p class="text-sm text-gray-500 mt-1">Resultado das vendas deste evento.</p>
+      <h1 class="page-title">Financeiro</h1>
+      <p class="page-subtitle">Resultado das vendas deste evento.</p>
     </div>
-    <a [routerLink]="['/admin/events', eventId, 'orders']"
-      class="text-green-600 hover:text-green-900 text-sm font-medium">Ver pedidos &rarr;</a>
+    <a [routerLink]="['/admin/events', eventId, 'orders']" class="btn btn-secondary">
+      Ver pedidos
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M12 5l7 7-7 7" />
+      </svg>
+    </a>
   </div>
 
-  <div *ngIf="isLoading()" class="flex justify-center py-16">
-    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600"></div>
+  <div *ngIf="isLoading()" class="flex justify-center py-16" aria-label="Carregando">
+    <div class="spinner"></div>
   </div>
 
   <ng-container *ngIf="!isLoading() && report() as data">
 
     <!-- Pedido pago sem vaga (C5): decisão humana, não pode ficar escondido. -->
-    <div *ngIf="data.orders.pending_review > 0" class="bg-yellow-50 border border-yellow-200 rounded-md p-4 mb-6">
-      <p class="text-sm text-yellow-800">
+    <div *ngIf="data.orders.pending_review > 0" class="alert alert-warning mb-6">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <p class="flex-1">
         <strong>{{ data.orders.pending_review }} pedido(s) requer(em) atenção:</strong>
         o pagamento foi recebido, mas não havia vaga disponível no momento da confirmação.
-        <a [routerLink]="['/admin/events', eventId, 'orders']" class="underline font-semibold">Ver pedidos</a>
       </p>
+      <a [routerLink]="['/admin/events', eventId, 'orders']" class="btn btn-secondary btn-sm shrink-0">Ver
+        pedidos</a>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <div class="bg-white rounded-lg shadow p-5">
-        <p class="text-xs uppercase tracking-wide text-gray-400">Receita bruta</p>
-        <p class="text-2xl font-bold text-gray-900 mt-1">R$ {{ data.revenue.gross | number:'1.2-2' }}</p>
+    <!-- Do bruto ao resultado -->
+    <section class="card mb-6" aria-labelledby="resultado">
+      <div class="card-header">
+        <h2 id="resultado" class="card-title">Do bruto ao seu resultado</h2>
       </div>
-      <div class="bg-white rounded-lg shadow p-5">
-        <p class="text-xs uppercase tracking-wide text-gray-400">Tarifas Mercado Pago</p>
-        <p class="text-2xl font-bold text-gray-500 mt-1">&minus; R$ {{ data.revenue.mercadopago_fees | number:'1.2-2' }}</p>
+      <div class="p-5 flex flex-wrap items-stretch gap-2">
+        <div class="flex-1 min-w-[160px] rounded-xl border border-zinc-200 p-4">
+          <p class="stat-label">Receita bruta</p>
+          <p class="mt-1 text-xl font-semibold tabular-nums text-zinc-900">R$ {{ data.revenue.gross | number:'1.2-2'
+            }}</p>
+        </div>
+        <span class="hidden sm:grid place-items-center w-4 text-xl text-zinc-400" aria-hidden="true">−</span>
+        <div class="flex-1 min-w-[160px] rounded-xl border border-zinc-200 p-4">
+          <p class="stat-label">Tarifas Mercado Pago</p>
+          <p class="mt-1 text-xl font-semibold tabular-nums text-zinc-600">&minus; R$ {{ data.revenue.mercadopago_fees
+            | number:'1.2-2' }}</p>
+        </div>
+        <span class="hidden sm:grid place-items-center w-4 text-xl text-zinc-400" aria-hidden="true">−</span>
+        <div class="flex-1 min-w-[160px] rounded-xl border border-zinc-200 p-4">
+          <p class="stat-label">Comissão da plataforma</p>
+          <p class="mt-1 text-xl font-semibold tabular-nums text-zinc-600">&minus; R$ {{
+            data.revenue.platform_commission | number:'1.2-2' }}</p>
+        </div>
+        <span class="hidden sm:grid place-items-center w-4 text-xl text-zinc-400" aria-hidden="true">=</span>
+        <div class="flex-[1.4] min-w-[200px] rounded-xl border border-green-200 bg-green-50 p-4 text-green-900">
+          <p class="text-sm font-medium">Seu resultado</p>
+          <p class="mt-1 text-2xl font-bold tabular-nums">R$ {{ data.revenue.organizer_net | number:'1.2-2' }}</p>
+        </div>
       </div>
-      <div class="bg-white rounded-lg shadow p-5">
-        <p class="text-xs uppercase tracking-wide text-gray-400">Comissão da plataforma</p>
-        <p class="text-2xl font-bold text-gray-500 mt-1">&minus; R$ {{ data.revenue.platform_commission | number:'1.2-2' }}</p>
-      </div>
-      <div class="bg-white rounded-lg shadow p-5 border-2 border-green-600">
-        <p class="text-xs uppercase tracking-wide text-gray-400">Seu resultado</p>
-        <p class="text-2xl font-bold text-green-600 mt-1">R$ {{ data.revenue.organizer_net | number:'1.2-2' }}</p>
+      <div class="px-5 py-3 border-t border-zinc-100 bg-sky-50 text-sky-900 text-sm flex items-start gap-2 rounded-b-xl">
+        <svg class="h-4 w-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+          aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
         <!-- Não é "a receber": o dinheiro cai direto na conta do cliente. -->
-        <p class="text-xs text-gray-400 mt-1">Já creditado na sua conta do Mercado Pago</p>
+        <p>
+          Já creditado na sua conta do Mercado Pago.
+          <ng-container *ngIf="data.revenue.refunded > 0">
+            Estornos no período: <strong class="tabular-nums">R$ {{ data.revenue.refunded | number:'1.2-2'
+              }}</strong> — já descontados do resultado.
+          </ng-container>
+        </p>
       </div>
-    </div>
-
-    <div *ngIf="data.revenue.refunded > 0" class="bg-white rounded-lg shadow p-5 mb-6">
-      <p class="text-sm text-gray-500">
-        Estornos no período:
-        <strong class="text-red-600">R$ {{ data.revenue.refunded | number:'1.2-2' }}</strong>
-        — já descontados do resultado acima.
-      </p>
-    </div>
+    </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-      <div class="bg-white rounded-lg shadow p-5">
-        <h2 class="font-semibold text-gray-900 mb-4">Ingressos</h2>
-        <dl class="space-y-2 text-sm">
-          <div class="flex justify-between"><dt class="text-gray-500">Válidos</dt><dd class="font-medium">{{ data.tickets.valid }}</dd></div>
-          <div class="flex justify-between"><dt class="text-gray-500">Pagos</dt><dd class="font-medium">{{ data.tickets.paid }}</dd></div>
-          <div class="flex justify-between"><dt class="text-gray-500">Gratuitos</dt><dd class="font-medium">{{ data.tickets.free }}</dd></div>
-          <div class="flex justify-between"><dt class="text-gray-500">Cortesias</dt><dd class="font-medium">{{ data.tickets.courtesy }}</dd></div>
-          <div class="flex justify-between border-t pt-2"><dt class="text-gray-500">Com check-in</dt><dd class="font-medium">{{ data.tickets.checked_in }}</dd></div>
-          <div class="flex justify-between border-t pt-2"><dt class="text-gray-500">Ticket médio</dt><dd class="font-medium">R$ {{ data.average_ticket | number:'1.2-2' }}</dd></div>
-        </dl>
-      </div>
-
-      <div class="bg-white rounded-lg shadow p-5 lg:col-span-2">
-        <h2 class="font-semibold text-gray-900 mb-4">Por lote</h2>
-        <p *ngIf="data.by_batch.length === 0" class="text-sm text-gray-400">Nenhuma venda ainda.</p>
-        <table *ngIf="data.by_batch.length > 0" class="w-full text-sm">
-          <thead>
-            <tr class="text-left text-gray-400 border-b">
-              <th class="pb-2 font-medium">Tipo</th>
-              <th class="pb-2 font-medium">Lote</th>
-              <th class="pb-2 font-medium text-right">Ingressos</th>
-              <th class="pb-2 font-medium text-right">Receita</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let row of data.by_batch" class="border-b last:border-0">
-              <td class="py-2">{{ row.ticket_type }}</td>
-              <td class="py-2 text-gray-500">{{ row.batch }}</td>
-              <td class="py-2 text-right">{{ row.quantity }}</td>
-              <td class="py-2 text-right font-medium">R$ {{ row.revenue | number:'1.2-2' }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="bg-white rounded-lg shadow p-5 lg:col-span-3">
-        <h2 class="font-semibold text-gray-900 mb-4">Vendas por dia</h2>
-        <p *ngIf="data.daily.length === 0" class="text-sm text-gray-400">Nenhuma venda ainda.</p>
-
-        <div *ngFor="let day of data.daily" class="flex items-center gap-3 mb-2 text-sm">
-          <span class="w-20 text-gray-500 shrink-0">{{ day.date | date:'dd/MM':'UTC' }}</span>
-          <div class="flex-1 bg-gray-100 rounded h-5 overflow-hidden">
-            <div class="bg-green-600 h-full rounded" [style.width]="barWidth(day.revenue)"></div>
-          </div>
-          <span class="w-28 text-right font-medium shrink-0">R$ {{ day.revenue | number:'1.2-2' }}</span>
-          <span class="w-20 text-right text-gray-400 shrink-0">{{ day.tickets }} ing.</span>
+      <section class="card" aria-labelledby="ingressos">
+        <div class="card-header">
+          <h2 id="ingressos" class="card-title">Ingressos</h2>
         </div>
-      </div>
+        <dl class="px-5 py-2 text-sm">
+          <div class="flex justify-between py-2.5 border-b border-zinc-100"><dt class="text-zinc-600">Válidos</dt>
+            <dd class="font-semibold tabular-nums">{{ data.tickets.valid }}</dd></div>
+          <div class="flex justify-between py-2.5 border-b border-zinc-100"><dt class="text-zinc-600">Pagos</dt>
+            <dd class="font-semibold tabular-nums">{{ data.tickets.paid }}</dd></div>
+          <div class="flex justify-between py-2.5 border-b border-zinc-100"><dt class="text-zinc-600">Gratuitos</dt>
+            <dd class="font-semibold tabular-nums">{{ data.tickets.free }}</dd></div>
+          <div class="flex justify-between py-2.5 border-b border-zinc-100"><dt class="text-zinc-600">Cortesias</dt>
+            <dd class="font-semibold tabular-nums">{{ data.tickets.courtesy }}</dd></div>
+          <div class="flex justify-between py-2.5 border-b border-zinc-100"><dt class="text-zinc-600">Com check-in</dt>
+            <dd class="font-semibold tabular-nums">{{ data.tickets.checked_in }}</dd></div>
+          <div class="flex justify-between py-2.5"><dt class="text-zinc-600">Ticket médio</dt>
+            <dd class="font-semibold tabular-nums">R$ {{ data.average_ticket | number:'1.2-2' }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="card lg:col-span-2 overflow-hidden" aria-labelledby="por-lote">
+        <div class="card-header">
+          <h2 id="por-lote" class="card-title">Por lote</h2>
+        </div>
+        <p *ngIf="data.by_batch.length === 0" class="px-5 py-8 text-sm text-zinc-500 text-center">Nenhuma venda
+          ainda.</p>
+        <div *ngIf="data.by_batch.length > 0" class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Lote</th>
+                <th class="!text-right">Ingressos</th>
+                <th class="!text-right">Receita</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of data.by_batch">
+                <td class="font-medium text-zinc-900">{{ row.ticket_type }}</td>
+                <td>{{ row.batch }}</td>
+                <td class="text-right tabular-nums">{{ row.quantity }}</td>
+                <td class="text-right tabular-nums font-semibold text-zinc-900 whitespace-nowrap">R$ {{ row.revenue |
+                  number:'1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card lg:col-span-3" aria-labelledby="por-dia">
+        <div class="card-header">
+          <h2 id="por-dia" class="card-title">Vendas por dia</h2>
+        </div>
+        <div class="card-body">
+          <p *ngIf="data.daily.length === 0" class="py-4 text-sm text-zinc-500 text-center">Nenhuma venda ainda.</p>
+
+          <div *ngFor="let day of data.daily" class="flex items-center gap-3 mb-2.5 last:mb-0 text-sm">
+            <span class="w-14 text-zinc-500 shrink-0 tabular-nums">{{ day.date | date:'dd/MM':'UTC' }}</span>
+            <div class="flex-1 bg-zinc-100 rounded-md h-6 overflow-hidden">
+              <div class="bg-primary h-full rounded-md" [style.width]="barWidth(day.revenue)"></div>
+            </div>
+            <span class="w-28 text-right font-medium shrink-0 tabular-nums">R$ {{ day.revenue | number:'1.2-2'
+              }}</span>
+            <span class="w-16 text-right text-zinc-500 shrink-0 tabular-nums">{{ day.tickets }} ing.</span>
+          </div>
+        </div>
+      </section>
 
     </div>
   </ng-container>

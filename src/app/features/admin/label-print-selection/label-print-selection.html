@@ -1,133 +1,149 @@
-<div class="min-h-screen bg-gray-100 py-10">
-    <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+<div class="admin-page">
+    <div>
 
-        <div class="mb-6 flex items-center justify-between">
+        <a [routerLink]="['/admin/events', eventId, 'participants']" class="back-link">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19-7-7 7-7M19 12H5" />
+            </svg>
+            Voltar para inscritos
+        </a>
+        <div class="page-header">
             <div>
-                <a [routerLink]="['/admin/events', eventId, 'participants']"
-                    class="text-green-600 hover:text-green-900 text-sm flex items-center mb-2">
-                    &larr; Voltar para Eventos
-                </a>
-                <h1 class="text-2xl font-bold text-gray-900">
-                    Impressão de Etiquetas {{ event ? '- ' + event.title : '' }}
-                </h1>
+                <p class="eyebrow">Impressão de etiquetas</p>
+                <h1 class="page-title mt-1">{{ event?.title || 'Impressão de etiquetas' }}</h1>
             </div>
-            <button (click)="openPrintPreview()" [disabled]="selectedCount === 0"
-                class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors font-medium shadow">
-                Imprimir | {{ selectedCount }}
+            <button type="button" (click)="openPrintPreview()" [disabled]="selectedCount === 0" class="btn btn-primary">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Imprimir
+                <span class="ml-1 rounded-full bg-black/15 px-2 py-0.5 text-xs tabular-nums">{{ selectedCount }}</span>
             </button>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
 
             <!-- Painel de configuração -->
-            <aside class="bg-white shadow rounded-lg p-5 space-y-5 h-fit">
-                <h2 class="text-sm font-semibold text-gray-900 uppercase tracking-wide">Configurações</h2>
+            <aside class="card p-5 space-y-5 h-fit lg:sticky lg:top-6">
+                <h2 class="eyebrow">Configurações</h2>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Tamanho da Etiqueta</label>
+                    <label class="form-label">Tamanho da Etiqueta</label>
                     <select [(ngModel)]="config.labelSize" (ngModelChange)="saveConfig()"
-                        class="w-full px-3 py-2 border border-gray-300 rounded shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                        class="form-input">
                         <option value="29x90">29 x 90 mm</option>
                         <option value="38x90">38 x 90 mm</option>
                     </select>
                 </div>
 
-                <div class="border-t border-gray-100 pt-4">
-                    <span class="block text-sm font-medium text-gray-700 mb-2">Campos personalizados</span>
+                <div class="border-t border-zinc-100 pt-4">
+                    <span class="block text-sm font-medium text-zinc-900 mb-2">Campos personalizados</span>
                     <div class="flex flex-col gap-2">
-                        <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <label class="flex items-center gap-2 text-sm text-zinc-700">
                             <input type="checkbox" [(ngModel)]="config.fields.company" (ngModelChange)="saveConfig()"
-                                class="rounded border-gray-300">
+                                class="form-check">
                             Empresa
                         </label>
-                        <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <label class="flex items-center gap-2 text-sm text-zinc-700">
                             <input type="checkbox" [(ngModel)]="config.fields.position" (ngModelChange)="saveConfig()"
-                                class="rounded border-gray-300">
+                                class="form-check">
                             Cargo
                         </label>
-                        <label class="flex items-center gap-2 text-sm text-gray-700">
+                        <label class="flex items-center gap-2 text-sm text-zinc-700">
                             <input type="checkbox" [(ngModel)]="config.fields.city" (ngModelChange)="saveConfig()"
-                                class="rounded border-gray-300">
+                                class="form-check">
                             Cidade
                         </label>
                     </div>
-                    <p class="text-xs text-gray-400 mt-1">Nome, nome do evento e QR code de check-in sempre aparecem
-                        na etiqueta.</p>
+                    <p class="form-hint">Nome e nome do evento sempre aparecem na etiqueta.</p>
                 </div>
 
-                <div class="border-t border-gray-100 pt-4">
-                    <label class="flex items-start gap-2 text-sm text-gray-700">
+                <div class="border-t border-zinc-100 pt-4">
+                    <label class="flex items-start gap-2 text-sm text-zinc-700">
+                        <input type="checkbox" [(ngModel)]="config.showQrCode" (ngModelChange)="saveConfig()"
+                            class="form-check mt-0.5">
+                        <span>
+                            Incluir QR code de check-in
+                            <span class="block text-xs text-zinc-500">Imprime o QR code do participante na
+                                lateral da etiqueta.</span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="border-t border-zinc-100 pt-4">
+                    <label class="flex items-start gap-2 text-sm text-zinc-700">
                         <input type="checkbox" [(ngModel)]="config.checkinOnPrint" (ngModelChange)="saveConfig()"
-                            class="rounded border-gray-300 mt-0.5">
+                            class="form-check mt-0.5">
                         <span>
                             Fazer check-in ao imprimir
-                            <span class="block text-xs text-gray-400">Marca automaticamente como check-in
+                            <span class="block text-xs text-zinc-500">Marca automaticamente como check-in
                                 realizado.</span>
                         </span>
                     </label>
                 </div>
 
-                <div class="border-t border-gray-100 pt-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Como imprimir o nome</label>
+                <div class="border-t border-zinc-100 pt-4">
+                    <label class="form-label">Como imprimir o nome</label>
                     <select [(ngModel)]="config.nameFormat" (ngModelChange)="saveConfig()"
-                        class="w-full px-3 py-2 border border-gray-300 rounded shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                        class="form-input">
                         <option value="full">Nome Completo</option>
                         <option value="first">Primeiro Nome</option>
                     </select>
-                    <p class="text-xs text-gray-400 mt-1">Útil quando o nome completo fica grande demais na etiqueta.
+                    <p class="form-hint">Útil quando o nome completo fica grande demais na etiqueta.
                     </p>
                 </div>
 
                 <div>
-                    <span class="block text-sm font-medium text-gray-700 mb-2">Alinhamento do Texto</span>
-                    <div class="grid grid-cols-3 gap-1">
+                    <span class="block text-sm font-medium text-zinc-900 mb-2">Alinhamento do Texto</span>
+                    <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-zinc-100" role="group" aria-label="Alinhamento do texto">
                         <button type="button" (click)="config.align = 'left'; saveConfig()"
-                            [ngClass]="config.align === 'left' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
-                            class="px-2 py-1.5 rounded text-xs font-medium transition-colors">Esquerda</button>
+                            [ngClass]="config.align === 'left' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600 hover:text-zinc-900'"
+                            class="px-2 py-1.5 rounded-md text-xs font-medium transition-colors">Esquerda</button>
                         <button type="button" (click)="config.align = 'center'; saveConfig()"
-                            [ngClass]="config.align === 'center' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
-                            class="px-2 py-1.5 rounded text-xs font-medium transition-colors">Centro</button>
+                            [ngClass]="config.align === 'center' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600 hover:text-zinc-900'"
+                            class="px-2 py-1.5 rounded-md text-xs font-medium transition-colors">Centro</button>
                         <button type="button" (click)="config.align = 'right'; saveConfig()"
-                            [ngClass]="config.align === 'right' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'"
-                            class="px-2 py-1.5 rounded text-xs font-medium transition-colors">Direita</button>
+                            [ngClass]="config.align === 'right' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-600 hover:text-zinc-900'"
+                            class="px-2 py-1.5 rounded-md text-xs font-medium transition-colors">Direita</button>
                     </div>
                 </div>
 
-                <div class="border-t border-gray-100 pt-4 space-y-4">
-                    <span class="block text-sm font-medium text-gray-700">Tamanho das Fontes (mm)</span>
+                <div class="border-t border-zinc-100 pt-4 space-y-4">
+                    <span class="block text-sm font-medium text-zinc-900">Tamanho das Fontes (mm)</span>
 
                     <div>
-                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <div class="flex justify-between text-xs text-zinc-600 mb-1">
                             <span>Nome</span>
                             <span>{{ config.fontSizeMm.name }}mm</span>
                         </div>
                         <input type="range" min="2" max="8" step="0.5" [(ngModel)]="config.fontSizeMm.name"
-                            (ngModelChange)="saveConfig()" class="w-full accent-green-600">
+                            (ngModelChange)="saveConfig()" class="w-full accent-primary">
                     </div>
 
                     <div>
-                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <div class="flex justify-between text-xs text-zinc-600 mb-1">
                             <span>Campos adicionais</span>
                             <span>{{ config.fontSizeMm.extra }}mm</span>
                         </div>
                         <input type="range" min="1.5" max="5" step="0.5" [(ngModel)]="config.fontSizeMm.extra"
-                            (ngModelChange)="saveConfig()" class="w-full accent-green-600">
+                            (ngModelChange)="saveConfig()" class="w-full accent-primary">
                     </div>
 
                     <div>
-                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                        <div class="flex justify-between text-xs text-zinc-600 mb-1">
                             <span>Nome do evento</span>
                             <span>{{ config.fontSizeMm.eventName }}mm</span>
                         </div>
                         <input type="range" min="1" max="4" step="0.5" [(ngModel)]="config.fontSizeMm.eventName"
-                            (ngModelChange)="saveConfig()" class="w-full accent-green-600">
+                            (ngModelChange)="saveConfig()" class="w-full accent-primary">
                     </div>
                 </div>
 
-                <div class="border-t border-gray-100 pt-4">
-                    <span class="block text-sm font-medium text-gray-700 mb-2">Pré-visualização</span>
-                    <div class="flex justify-center bg-gray-100 rounded p-4">
-                        <div class="label bg-white border border-gray-300 shadow-sm"
+                <div class="border-t border-zinc-100 pt-4">
+                    <span class="block text-sm font-medium text-zinc-900 mb-2">Pré-visualização</span>
+                    <div class="flex justify-center bg-zinc-100 rounded-lg p-4 overflow-x-auto">
+                        <div class="label bg-white border border-zinc-300 shadow-sm"
                             [class.label--29x90]="config.labelSize === '29x90'"
                             [class.label--38x90]="config.labelSize === '38x90'"
                             [style.text-align]="config.align">
@@ -148,72 +164,73 @@
                                     [style.font-size.mm]="config.fontSizeMm.extra">{{ previewParticipant.city }}
                                 </div>
                             </div>
-                            <!-- <app-qr-code [value]="previewParticipant.checkin_token || 'preview'"
-                                [sizePx]="68"></app-qr-code> -->
+                            <app-qr-code *ngIf="config.showQrCode"
+                                [value]="previewParticipant.checkin_token || 'preview'" [sizePx]="68"></app-qr-code>
                         </div>
                     </div>
-                    <p class="text-center text-xs text-gray-400 mt-2">
+                    <p class="text-center text-xs text-zinc-500 mt-2 tabular-nums">
                         {{ config.labelSize === '38x90' ? '90 x 38 mm' : '90 x 29 mm' }}</p>
                 </div>
             </aside>
 
             <!-- Lista de participantes -->
             <div>
-                <div class="bg-white shadow rounded-lg p-4 mb-4 flex flex-col sm:flex-row gap-2">
+                <div class="card p-4 mb-4 flex flex-col sm:flex-row gap-2">
                     <input type="text" [(ngModel)]="search" (ngModelChange)="onSearchChange()"
                         placeholder="Buscar por nome, email ou CPF..."
-                        class="w-full sm:flex-1 px-3 py-2 border border-gray-300 rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                        class="form-input sm:flex-1" aria-label="Buscar participante">
                     <select [(ngModel)]="orderBy" (ngModelChange)="onOrderChange()"
-                        class="px-3 py-2 border border-gray-300 rounded shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                        class="form-input sm:!w-48" aria-label="Ordenar">
                         <option value="latest">Mais recentes</option>
                         <option value="name">Ordem Alfabética</option>
                     </select>
                 </div>
 
-                <div class="bg-white shadow rounded-lg overflow-hidden">
-                    <div class="px-4 py-3 border-b border-gray-200 flex items-center gap-2">
+                <div class="card overflow-hidden">
+                    <label class="px-4 py-3 border-b border-zinc-200 flex items-center gap-2 bg-zinc-50">
                         <input type="checkbox" [checked]="allOnPageSelected" (change)="toggleSelectAllOnPage()"
-                            class="rounded border-gray-300">
-                        <span class="text-sm text-gray-600">Selecionar todos da página</span>
-                        <span class="text-sm text-gray-400 ml-auto">{{ totalParticipants }} participantes</span>
-                    </div>
+                            class="form-check">
+                        <span class="text-sm text-zinc-700">Selecionar todos da página</span>
+                        <span class="text-sm text-zinc-500 ml-auto tabular-nums">{{ totalParticipants }} participantes</span>
+                    </label>
 
                     <div *ngIf="isLoading" class="flex justify-center p-10">
-                        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+                        <div class="spinner"></div>
                     </div>
 
-                    <ul *ngIf="!isLoading" class="divide-y divide-gray-100">
+                    <ul *ngIf="!isLoading" class="divide-y divide-zinc-100">
                         <li *ngFor="let participant of participants"
-                            class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 cursor-pointer"
+                            class="flex items-center gap-3 px-4 py-3 hover:bg-zinc-50 cursor-pointer"
+                            [class.bg-primary-soft]="isSelected(participant)"
                             (click)="toggleSelection(participant)">
                             <input type="checkbox" [checked]="isSelected(participant)"
                                 (click)="$event.stopPropagation()" (change)="toggleSelection(participant)"
-                                class="rounded border-gray-300">
+                                class="form-check">
                             <div class="flex-1 min-w-0">
-                                <div class="text-sm font-medium text-gray-900 truncate">{{ participant.name }}</div>
-                                <div class="text-xs text-gray-500 truncate">{{ participant.email }}</div>
+                                <div class="text-sm font-medium text-zinc-900 truncate">{{ participant.name }}</div>
+                                <div class="text-xs text-zinc-500 truncate">{{ participant.email }}</div>
                             </div>
                             <span *ngIf="participant.checked_in_at"
-                                class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-medium whitespace-nowrap">
-                                &check; Check-in
+                                class="badge badge-success badge-dot">
+                                Check-in
                             </span>
                         </li>
 
-                        <li *ngIf="participants.length === 0" class="px-4 py-8 text-center text-sm text-gray-500">
+                        <li *ngIf="participants.length === 0" class="px-4 py-12 text-center text-sm text-zinc-500">
                             Nenhum inscrito encontrado.
                         </li>
                     </ul>
 
-                    <div class="px-4 py-3 bg-gray-50 border-t border-gray-200 flex items-center justify-between"
+                    <div class="px-4 py-3 border-t border-zinc-200 flex items-center justify-between"
                         *ngIf="totalParticipants > 0">
-                        <div class="text-sm text-gray-600">Página {{ currentPage }} de {{ lastPage }}</div>
+                        <div class="text-sm text-zinc-600 tabular-nums">Página {{ currentPage }} de {{ lastPage }}</div>
                         <div class="flex gap-1">
                             <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
-                                class="px-3 py-1 rounded border border-gray-300 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:text-gray-400 text-sm font-medium text-gray-700 transition-colors">
+                                class="btn btn-secondary btn-sm">
                                 Anterior
                             </button>
                             <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === lastPage"
-                                class="px-3 py-1 rounded border border-gray-300 bg-white hover:bg-gray-50 disabled:bg-gray-100 disabled:text-gray-400 text-sm font-medium text-gray-700 transition-colors">
+                                class="btn btn-secondary btn-sm">
                                 Próxima
                             </button>
                         </div>

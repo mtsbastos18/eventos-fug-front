@@ -1,101 +1,168 @@
 <app-navbar></app-navbar>
 
-<div class="min-h-screen bg-gray-50 py-10">
-  <div class="max-w-3xl mx-auto px-4">
+<div class="min-h-screen bg-zinc-50 pt-8 pb-24">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6">
 
-    <button type="button" (click)="back()" class="text-green-600 hover:text-green-900 text-sm font-medium mb-6">
-      &larr; Voltar para o evento
+    <button type="button" (click)="back()" class="back-link">
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19-7-7 7-7M19 12H5" />
+      </svg>
+      Voltar para o evento
     </button>
 
+    <!-- Etapas da compra -->
+    <ol class="mt-2 mb-8 flex items-center gap-3 flex-wrap text-sm font-medium" aria-label="Etapas da compra">
+      <li class="flex items-center gap-2 text-zinc-900">
+        <span class="h-6 w-6 rounded-full grid place-items-center bg-primary-soft text-primary-text">
+          <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5" />
+          </svg>
+        </span>
+        Ingressos
+      </li>
+      <li class="h-0.5 w-10 rounded bg-primary" aria-hidden="true"></li>
+      <li class="flex items-center gap-2 text-zinc-900" aria-current="step">
+        <span class="h-6 w-6 rounded-full grid place-items-center bg-primary text-primary-fg text-xs font-semibold">2</span>
+        Participantes
+      </li>
+      <li class="h-0.5 w-10 rounded bg-zinc-200" aria-hidden="true"></li>
+      <li class="flex items-center gap-2 text-zinc-500">
+        <span
+          class="h-6 w-6 rounded-full grid place-items-center border border-zinc-300 bg-white text-xs font-semibold">3</span>
+        Pagamento
+      </li>
+    </ol>
+
     <ng-container *ngIf="cart() as currentCart">
-      <h1 class="text-3xl font-extrabold text-gray-900 mb-1">Quem vai ao evento?</h1>
-      <p class="text-gray-500 mb-8">{{ currentCart.eventTitle }}</p>
+      <form [formGroup]="form" (ngSubmit)="submit()"
+        class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
 
-      <form [formGroup]="form" (ngSubmit)="submit()">
-        <div formArrayName="holders" class="space-y-5">
-          <div *ngFor="let holder of holders.controls; let i = index" [formGroupName]="i"
-            class="bg-white rounded-lg shadow-md p-6">
+        <div class="lg:col-span-2 space-y-5">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900">Quem vai ao evento?</h1>
+            <p class="mt-1 text-zinc-600">
+              Cada ingresso é nominal. Os dados aparecem no crachá e o QR Code vai para o e-mail de cada participante.
+            </p>
+          </div>
 
-            <div class="flex items-baseline justify-between mb-4">
-              <h2 class="font-semibold text-gray-900">Ingresso {{ i + 1 }}</h2>
-              <span class="text-sm text-gray-500">
-                {{ holder.value.typeName }} — {{ holder.value.batchName }}
-              </span>
-            </div>
+          <div formArrayName="holders" class="space-y-5">
+            <section *ngFor="let holder of holders.controls; let i = index" [formGroupName]="i" class="card"
+              [attr.aria-labelledby]="'ingresso-' + i">
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="sm:col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Nome completo</label>
-                <input type="text" formControlName="name"
-                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
+              <div class="card-header">
+                <div class="flex items-center gap-2.5">
+                  <span
+                    class="h-7 w-7 rounded-lg bg-primary-soft text-primary-text grid place-items-center text-xs font-bold">{{
+                    i + 1 }}</span>
+                  <h2 [id]="'ingresso-' + i" class="font-semibold text-zinc-900">Ingresso {{ i + 1 }}</h2>
+                </div>
+                <span class="text-sm text-zinc-600">
+                  {{ holder.value.typeName }} — {{ holder.value.batchName }}
+                </span>
               </div>
 
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">CPF</label>
-                <input type="text" formControlName="document" mask="000.000.000-00" [dropSpecialCharacters]="false"
-                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-              </div>
+              <div class="card-body grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="form-label" [for]="'name-' + i">Nome completo</label>
+                  <input type="text" formControlName="name" [id]="'name-' + i" autocomplete="name" class="form-input">
+                </div>
 
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
-                <input type="text" formControlName="phone" mask="(00) 00000-0000" [dropSpecialCharacters]="false"
-                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-              </div>
+                <div>
+                  <label class="form-label" [for]="'document-' + i">CPF</label>
+                  <input type="text" formControlName="document" [id]="'document-' + i" mask="000.000.000-00"
+                    [dropSpecialCharacters]="false" inputmode="numeric" class="form-input">
+                </div>
 
-              <div class="sm:col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
-                <input type="email" formControlName="email"
-                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-                <p class="text-xs text-gray-400 mt-1">É para cá que vai o ingresso com o QR Code.</p>
-              </div>
+                <div>
+                  <label class="form-label" [for]="'phone-' + i">Telefone</label>
+                  <input type="text" formControlName="phone" [id]="'phone-' + i" mask="(00) 00000-0000"
+                    [dropSpecialCharacters]="false" inputmode="tel" autocomplete="tel" class="form-input">
+                </div>
 
-              <!-- Empresa, cargo e cidade são impressos na etiqueta de
-                   credenciamento e saem na exportação do organizador. -->
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Empresa / Instituição</label>
-                <input type="text" formControlName="company"
-                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-              </div>
+                <div class="sm:col-span-2">
+                  <label class="form-label" [for]="'email-' + i">E-mail</label>
+                  <input type="email" formControlName="email" [id]="'email-' + i" autocomplete="email"
+                    class="form-input" [attr.aria-describedby]="'email-hint-' + i">
+                  <p class="form-hint" [id]="'email-hint-' + i">É para cá que vai o ingresso com o QR Code.</p>
+                </div>
 
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Cargo</label>
-                <input type="text" formControlName="position"
-                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-              </div>
+                <!-- Empresa, cargo e cidade são impressos na etiqueta de
+                     credenciamento e saem na exportação do organizador. -->
+                <div class="sm:col-span-2 pt-2 flex items-center gap-2 text-sm font-semibold text-zinc-900">
+                  <svg class="h-4 w-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                  </svg>
+                  Dados do crachá
+                </div>
 
-              <div class="sm:col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Cidade</label>
-                <input type="text" formControlName="city"
-                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-              </div>
+                <div>
+                  <label class="form-label" [for]="'company-' + i">Empresa / Instituição</label>
+                  <input type="text" formControlName="company" [id]="'company-' + i" autocomplete="organization"
+                    class="form-input">
+                </div>
 
-              <div class="sm:col-span-2">
-                <label class="block text-sm font-medium text-gray-700 mb-1">
-                  Informações adicionais <span class="text-gray-400">(opcional)</span>
-                </label>
-                <textarea formControlName="additional_info" rows="2" maxlength="300"
-                  placeholder="Restrição alimentar, acessibilidade, etc."
-                  class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none"></textarea>
+                <div>
+                  <label class="form-label" [for]="'position-' + i">Cargo</label>
+                  <input type="text" formControlName="position" [id]="'position-' + i"
+                    autocomplete="organization-title" class="form-input">
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="form-label" [for]="'city-' + i">Cidade</label>
+                  <input type="text" formControlName="city" [id]="'city-' + i" autocomplete="address-level2"
+                    class="form-input">
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="form-label" [for]="'info-' + i">
+                    Informações adicionais <span class="font-normal text-zinc-500">(opcional)</span>
+                  </label>
+                  <textarea formControlName="additional_info" [id]="'info-' + i" rows="2" maxlength="300"
+                    placeholder="Restrição alimentar, acessibilidade, etc." class="form-input"></textarea>
+                </div>
               </div>
-            </div>
+            </section>
           </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow-md p-6 mt-6">
-          <div class="flex items-center justify-between mb-5">
-            <span class="text-gray-600">Total</span>
-            <span class="text-2xl font-bold text-gray-900">R$ {{ total() | number:'1.2-2' }}</span>
+        <!-- Resumo do pedido -->
+        <aside class="card lg:sticky lg:top-6 overflow-hidden" aria-labelledby="resumo-pedido">
+          <div class="px-5 py-4 border-b border-zinc-200">
+            <p class="eyebrow">Resumo</p>
+            <h2 id="resumo-pedido" class="mt-1 font-semibold text-zinc-900">{{ currentCart.eventTitle }}</h2>
           </div>
 
-          <button type="submit" [disabled]="isSubmitting()"
-            class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 rounded-md disabled:opacity-60">
-            {{ isSubmitting() ? 'Processando…' : (total() > 0 ? 'Ir para o pagamento' : 'Confirmar inscrição') }}
-          </button>
+          <div class="px-5 py-4 space-y-2.5 text-sm">
+            <div *ngFor="let line of currentCart.lines" class="flex items-start justify-between gap-3">
+              <span class="text-zinc-600">{{ line.quantity }}× {{ line.typeName }} · {{ line.batchName }}</span>
+              <span class="tabular-nums text-zinc-900 whitespace-nowrap">R$ {{ line.unitPrice * line.quantity |
+                number:'1.2-2' }}</span>
+            </div>
+            <div class="pt-3 mt-1 border-t border-zinc-200 flex items-baseline justify-between">
+              <span class="font-semibold text-zinc-900">Total</span>
+              <span class="text-2xl font-bold tabular-nums tracking-tight text-zinc-900">R$ {{ total() |
+                number:'1.2-2' }}</span>
+            </div>
+          </div>
 
-          <p *ngIf="total() > 0" class="text-xs text-gray-400 text-center mt-3">
-            Você será levado ao Mercado Pago. Seus ingressos ficam reservados por 30 minutos.
-          </p>
-        </div>
+          <div class="px-5 pb-5">
+            <button type="submit" [disabled]="isSubmitting()" class="btn btn-primary btn-lg btn-block">
+              <span *ngIf="isSubmitting()" class="spinner spinner-sm spinner-on-brand"></span>
+              {{ isSubmitting() ? 'Processando…' : (total() > 0 ? 'Ir para o pagamento' : 'Confirmar inscrição') }}
+            </button>
+
+            <p *ngIf="total() > 0" class="mt-3 flex items-start gap-2 text-xs text-zinc-500">
+              <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              Você será levado ao Mercado Pago. Seus ingressos ficam reservados por 30 minutos.
+            </p>
+          </div>
+        </aside>
       </form>
     </ng-container>
 

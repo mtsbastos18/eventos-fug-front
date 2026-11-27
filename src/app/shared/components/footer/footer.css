@@ -1,5 +1,5 @@
 .footer {
-  background-color: var(--surface-light);
+  background-color: var(--color-zinc-50);
   padding: 2rem 1rem;
   border-top: 1px solid #ffffff;
   margin-top: 2rem;
@@ -33,7 +33,7 @@
 }
 
 .menu-main a:hover {
-  color: var(--primary-bright);
+  color: var(--brand-text);
 }
 
 @media (max-width: 768px) {

@@ -35,6 +35,8 @@ export interface Tenant {
   site_url: string | null;
   custom_domain: string | null;
   status: 'active' | 'suspended';
+  /** Comissão da plataforma sobre cada venda, em %. Decimal vem como string ("5.00"); 0 = isento. */
+  platform_fee_percent: string | number;
   created_at?: string;
   updated_at?: string;
 }

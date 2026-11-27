@@ -17,7 +17,6 @@ import { authGuard } from './core/guards/auth-guard';
 import { masterGuard } from './core/guards/master-guard';
 import { PastEventComponent } from './features/public/past-event/past-event';
 import { AdminLayoutComponent } from './shared/components/admin-layout/admin-layout';
-import { PlatformHomeComponent } from './features/public/platform-home/platform-home';
 import { TenantNotFoundComponent } from './features/public/tenant-not-found/tenant-not-found';
 import { TenantPickerComponent } from './features/admin/tenant-picker/tenant-picker';
 import { NoTenantComponent } from './features/admin/no-tenant/no-tenant';
@@ -28,11 +27,12 @@ import { TicketCheckoutComponent } from './features/public/ticket-checkout/ticke
 import { OrderStatusComponent } from './features/public/order-status/order-status';
 import { MyTicketsComponent } from './features/public/my-tickets/my-tickets';
 import { customerGuard } from './core/guards/customer-guard';
-import { CustomerPasswordComponent } from './features/public/customer-password/customer-password';
+import { CustomerVerifyEmailComponent } from './features/public/customer-verify-email/customer-verify-email';
 import { TicketManagementComponent } from './features/admin/ticket-management/ticket-management';
 import { SalesManagementComponent } from './features/admin/sales-management/sales-management';
 import { FinancialReportComponent } from './features/admin/financial-report/financial-report';
 import { PaymentsSettingsComponent } from './features/admin/payments-settings/payments-settings';
+import { WalkInRegistrationComponent } from './features/public/walk-in-registration/walk-in-registration';
 
 export const routes: Routes = [
   {
@@ -43,13 +43,15 @@ export const routes: Routes = [
       { path: 'inscricao/:id', component: EventDetailsComponent },
       { path: 'eventos-passados/:id', component: PastEventComponent },
       { path: 'certificado/:token', component: PublicCertificateComponent },
+      // Autocadastro na portaria: link/QR de uso único gerado pelo operador, sem login.
+      { path: 'portaria/:token', component: WalkInRegistrationComponent },
 
       // Conta do participante (SDD-venda-ingressos §8.1). Fica sob o path do
       // cliente para herdar a identidade visual dele, mas a sessão é global:
       // o mesmo login vale em qualquer organizador (decisão D2).
       { path: 'entrar', component: CustomerAuthComponent },
+      // Link antigo: o cadastro agora começa pelo mesmo passo do e-mail.
       { path: 'criar-conta', component: CustomerAuthComponent },
-      { path: 'recuperar-senha', component: CustomerPasswordComponent },
 
       // Compra. O checkout exige conta; o guard preserva a seleção de
       // ingressos para a pessoa voltar exatamente para onde estava.
@@ -58,13 +60,18 @@ export const routes: Routes = [
       { path: 'minha-conta/ingressos', component: MyTicketsComponent, canActivate: [customerGuard] },
     ],
   },
-  { path: '', component: PlatformHomeComponent },
+  // Landing institucional: carregada sob demanda, porque é grande (animações e
+  // estilos próprios) e só interessa a quem chega pela raiz do site.
+  {
+    path: '',
+    loadComponent: () =>
+      import('./features/public/platform-home/platform-home').then((m) => m.PlatformHomeComponent),
+  },
 
   // Fora do path do cliente: os e-mails de conta são da PLATAFORMA (decisão
   // D11) e não sabem de qual organizador a pessoa veio. É para cá que apontam
-  // os links de `redefinir-senha` e `verificar-email`.
-  { path: 'redefinir-senha', component: CustomerPasswordComponent },
-  { path: 'verificar-email', component: CustomerPasswordComponent },
+  // o link de `verificar-email`.
+  { path: 'verificar-email', component: CustomerVerifyEmailComponent },
   { path: 'cliente-nao-encontrado', component: TenantNotFoundComponent },
   { path: 'login', component: LoginComponent },
   { path: 'definir-senha', component: SetPasswordComponent },

@@ -12,4 +12,7 @@ export interface Participant {
   created_at?: string;
   checked_in_at?: string | null;
   checkin_token?: string;
+  ticket_id?: number | null;
+  /** Preenchido quando o participante foi cadastrado na portaria, sem ingresso. */
+  registered_by_user_id?: number | null;
 }

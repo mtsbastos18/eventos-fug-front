@@ -1,107 +1,121 @@
-<div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="admin-page">
 
-    <div class="mb-6">
-        <a [routerLink]="['/admin/events', eventId, 'participants']"
-            class="text-green-600 hover:text-green-900 text-sm flex items-center mb-2">
-            &larr; Voltar para Inscritos
-        </a>
-        <h1 class="text-2xl font-bold text-gray-900">
-            Certificados {{ event ? '- ' + event.title : '' }}
-        </h1>
+    <a [routerLink]="['/admin/events', eventId, 'participants']" class="back-link">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19-7-7 7-7M19 12H5" />
+        </svg>
+        Voltar para inscritos
+    </a>
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Certificados</p>
+            <h1 class="page-title mt-1">{{ event?.title || 'Certificados' }}</h1>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" (click)="sendAllPending()"
+                [disabled]="isSendingAll || !isPublished || summary.issued === 0" class="btn btn-secondary">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                {{ isSendingAll ? 'Enviando...' : 'Enviar e-mails' }}
+            </button>
+            <button type="button" (click)="issueCertificates()" [disabled]="isIssuing || summary.checked_in === 0"
+                class="btn btn-primary">
+                {{ isIssuing ? 'Emitindo...' : 'Emitir certificados' }}
+            </button>
+        </div>
     </div>
 
-    <div *ngIf="!isPublished"
-        class="bg-yellow-50 border border-yellow-300 text-yellow-800 rounded px-4 py-3 mb-6 flex items-center justify-between flex-wrap gap-2">
-        <span>A matriz do certificado ainda não foi publicada. É possível emitir certificados, mas o envio de
-            e-mails ficará bloqueado até a publicação.</span>
-        <a [routerLink]="['/admin/events', eventId, 'certificate']"
-            class="px-3 py-1 bg-yellow-600 text-white rounded hover:bg-yellow-700 text-xs font-medium shadow whitespace-nowrap">
+    <div *ngIf="!isPublished" class="alert alert-warning mb-6">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <p class="flex-1">A matriz do certificado ainda não foi publicada. É possível emitir certificados, mas o envio
+            de e-mails ficará bloqueado até a publicação.</p>
+        <a [routerLink]="['/admin/events', eventId, 'certificate']" class="btn btn-secondary btn-sm shrink-0">
             Ir para o editor da matriz
         </a>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
-        <div class="bg-white rounded shadow p-4 text-center">
-            <p class="text-2xl font-bold text-gray-900">{{ summary.checked_in }}</p>
-            <p class="text-xs text-gray-500 mt-1">Com check-in</p>
+    <dl class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+        <div class="card p-4">
+            <dt class="stat-label">Com check-in</dt>
+            <dd class="stat-value">{{ summary.checked_in }}</dd>
         </div>
-        <div class="bg-white rounded shadow p-4 text-center">
-            <p class="text-2xl font-bold text-gray-900">{{ summary.issued }}</p>
-            <p class="text-xs text-gray-500 mt-1">Emitidos</p>
+        <div class="card p-4">
+            <dt class="stat-label">Emitidos</dt>
+            <dd class="stat-value">{{ summary.issued }}</dd>
         </div>
-        <div class="bg-white rounded shadow p-4 text-center">
-            <p class="text-2xl font-bold text-green-700">{{ summary.sent }}</p>
-            <p class="text-xs text-gray-500 mt-1">Enviados</p>
+        <div class="card p-4">
+            <dt class="stat-label">Enviados</dt>
+            <dd class="stat-value !text-green-700">{{ summary.sent }}</dd>
         </div>
-        <div class="bg-white rounded shadow p-4 text-center">
-            <p class="text-2xl font-bold text-red-600">{{ summary.failed }}</p>
-            <p class="text-xs text-gray-500 mt-1">Falharam</p>
+        <div class="card p-4">
+            <dt class="stat-label">Falharam</dt>
+            <dd class="stat-value" [class.!text-red-700]="summary.failed > 0">{{ summary.failed }}</dd>
         </div>
-        <div class="bg-white rounded shadow p-4 text-center">
-            <p class="text-2xl font-bold text-gray-900">{{ summary.downloaded }}</p>
-            <p class="text-xs text-gray-500 mt-1">Baixados</p>
+        <div class="card p-4">
+            <dt class="stat-label">Baixados</dt>
+            <dd class="stat-value">{{ summary.downloaded }}</dd>
         </div>
+    </dl>
+
+    <div *ngIf="isLoading" class="flex justify-center p-10" aria-label="Carregando">
+        <div class="spinner"></div>
     </div>
 
-    <div class="flex items-center gap-2 mb-6 flex-wrap">
-        <button (click)="issueCertificates()" [disabled]="isIssuing || summary.checked_in === 0"
-            class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors text-sm font-medium shadow disabled:bg-green-300">
-            {{ isIssuing ? 'Emitindo...' : 'Emitir certificados' }}
-        </button>
-        <button (click)="sendAllPending()" [disabled]="isSendingAll || !isPublished || summary.issued === 0"
-            class="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded hover:bg-gray-50 transition-colors text-sm font-medium shadow disabled:opacity-50">
-            {{ isSendingAll ? 'Enviando...' : 'Enviar e-mails' }}
-        </button>
+    <div *ngIf="!isLoading && summary.checked_in === 0" class="card py-14 px-6 flex flex-col items-center text-center">
+        <span class="icon-tile icon-tile-neutral !h-12 !w-12 !rounded-full">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </span>
+        <p class="mt-4 text-sm text-zinc-600">Nenhum participante com check-in confirmado neste evento ainda.</p>
     </div>
 
-    <div *ngIf="isLoading" class="flex justify-center p-10">
-        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
-    </div>
-
-    <div *ngIf="!isLoading && summary.checked_in === 0" class="bg-white rounded shadow p-8 text-center text-gray-500">
-        Nenhum participante com check-in confirmado neste evento ainda.
-    </div>
-
-    <div *ngIf="!isLoading && items.length > 0" class="bg-white shadow overflow-hidden sm:rounded-lg">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
+    <section *ngIf="!isLoading && items.length > 0" class="card overflow-hidden">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nome</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">E-mail</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Código</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Downloads</th>
-                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Ações</th>
+                        <th>Participante</th>
+                        <th>Código</th>
+                        <th>Status</th>
+                        <th class="!text-right">Downloads</th>
+                        <th><span class="sr-only">Ações</span></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200">
+                <tbody>
                     <tr *ngFor="let item of items">
-                        <td class="px-4 py-3 text-sm text-gray-900">{{ item.name }}</td>
-                        <td class="px-4 py-3 text-sm text-gray-500">{{ item.email }}</td>
-                        <td class="px-4 py-3 text-sm font-mono text-gray-500">{{ item.certificate?.code || '—' }}</td>
-                        <td class="px-4 py-3 text-sm">
-                            <span *ngIf="!item.certificate" class="text-gray-400">Não emitido</span>
+                        <td>
+                            <p class="font-medium text-zinc-900 whitespace-nowrap">{{ item.name }}</p>
+                            <p class="text-xs text-zinc-500">{{ item.email }}</p>
+                        </td>
+                        <td class="font-mono text-xs">{{ item.certificate?.code || '—' }}</td>
+                        <td>
+                            <span *ngIf="!item.certificate" class="text-sm text-zinc-500">Não emitido</span>
                             <span *ngIf="item.certificate?.email_status === 'pending'"
-                                class="px-2 py-1 rounded text-xs bg-gray-100 text-gray-700">Pendente</span>
+                                class="badge badge-neutral badge-dot">Pendente</span>
                             <span *ngIf="item.certificate?.email_status === 'queued'"
-                                class="px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">Enviando...</span>
+                                class="badge badge-info badge-dot">Enviando...</span>
                             <span *ngIf="item.certificate?.email_status === 'sent'"
-                                class="px-2 py-1 rounded text-xs bg-green-100 text-green-700">Enviado</span>
-                            <span *ngIf="item.certificate?.email_status === 'failed'"
-                                class="px-2 py-1 rounded text-xs bg-red-100 text-red-700"
+                                class="badge badge-success badge-dot">Enviado</span>
+                            <span *ngIf="item.certificate?.email_status === 'failed'" class="badge badge-danger badge-dot"
                                 [title]="item.certificate?.email_error || ''">Falhou</span>
                         </td>
-                        <td class="px-4 py-3 text-sm text-gray-500">{{ item.certificate?.download_count ?? 0 }}</td>
-                        <td class="px-4 py-3 text-right text-sm space-x-2 whitespace-nowrap">
-                            <button *ngIf="item.certificate" (click)="downloadOne(item, item.certificate.id)"
+                        <td class="text-right tabular-nums">{{ item.certificate?.download_count ?? 0 }}</td>
+                        <td class="text-right whitespace-nowrap">
+                            <button *ngIf="item.certificate" type="button" (click)="downloadOne(item, item.certificate.id)"
                                 [disabled]="downloadingCertificateId === item.certificate.id"
-                                class="px-2 py-1 bg-white border border-gray-300 text-gray-700 rounded hover:bg-gray-50 text-xs font-medium">
+                                class="btn btn-ghost btn-sm">
                                 Baixar
                             </button>
-                            <button *ngIf="item.certificate" (click)="resendOne(item)"
+                            <button *ngIf="item.certificate" type="button" (click)="resendOne(item)"
                                 [disabled]="sendingParticipantId === item.id || !isPublished"
-                                class="px-2 py-1 bg-white border border-gray-300 text-gray-700 rounded hover:bg-gray-50 text-xs font-medium disabled:opacity-50">
+                                class="btn btn-ghost btn-sm">
                                 Reenviar
                             </button>
                         </td>
@@ -110,12 +124,14 @@
             </table>
         </div>
 
-        <div *ngIf="lastPage > 1" class="flex justify-center items-center gap-2 py-4 border-t border-gray-200">
-            <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
-                class="px-3 py-1 text-sm border rounded disabled:opacity-40">Anterior</button>
-            <span class="text-sm text-gray-600">Página {{ currentPage }} de {{ lastPage }}</span>
-            <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === lastPage"
-                class="px-3 py-1 text-sm border rounded disabled:opacity-40">Próxima</button>
+        <div *ngIf="lastPage > 1" class="px-4 py-3 border-t border-zinc-200 flex items-center justify-between gap-3">
+            <span class="text-sm text-zinc-600 tabular-nums">Página {{ currentPage }} de {{ lastPage }}</span>
+            <nav class="flex gap-1" aria-label="Paginação">
+                <button type="button" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
+                    class="btn btn-secondary btn-sm">Anterior</button>
+                <button type="button" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === lastPage"
+                    class="btn btn-secondary btn-sm">Próxima</button>
+            </nav>
         </div>
-    </div>
+    </section>
 </div>

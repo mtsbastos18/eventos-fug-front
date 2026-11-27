@@ -1,124 +1,116 @@
-<div *ngIf="show" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-opacity-50 px-4">
-    <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl overflow-hidden">
-        <div class="px-6 py-4 bg-green-600 text-white flex justify-between items-center">
-            <h3 class="text-lg font-semibold">{{ isEditing ? 'Editar Evento' : 'Criar Evento' }}</h3>
-            <button (click)="close()" class="text-white hover:text-green-200">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
-                    </path>
+<div *ngIf="show" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="event-form-title">
+    <div class="modal-panel max-w-2xl">
+        <div class="modal-header">
+            <h3 id="event-form-title" class="modal-title">{{ isEditing ? 'Editar evento' : 'Criar evento' }}</h3>
+            <button type="button" (click)="close()" class="btn btn-ghost btn-icon" aria-label="Fechar">
+                <svg class="!h-5 !w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
 
-        <form [formGroup]="eventForm" (ngSubmit)="onSubmit()" class="px-6 py-4 space-y-4 max-h-[80vh] overflow-y-auto">
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Título</label>
-                <input type="text" formControlName="title"
-                    class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-green-500">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Subtítulo</label>
-                <input type="text" formControlName="subtitle" maxlength="255"
-                    class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-green-500">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
-                <quill-editor formControlName="description" class="w-full block" [styles]="{height: '200px'}"
-                    placeholder="Digite a descrição detalhada do evento aqui..." [modules]="{toolbar: [
-                        ['bold', 'italic', 'underline', 'strike'],
-                        [{'header': 1}, {'header': 2}],
-                        [{'list': 'ordered'}, {'list': 'bullet'}],
-                        ['clean']
-                    ]}">
-                </quill-editor>
-            </div>
-            <div class="grid grid-cols-2 gap-4">
+        <form [formGroup]="eventForm" (ngSubmit)="onSubmit()" class="flex flex-col min-h-0">
+            <div class="modal-body space-y-5">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Data e Hora</label>
-                    <input type="datetime-local" formControlName="date"
-                        class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-green-500">
+                    <label class="form-label" for="ev-title">Título</label>
+                    <input id="ev-title" type="text" formControlName="title" class="form-input">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Capacidade</label>
-                    <input type="number" formControlName="capacity"
-                        class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-green-500">
-                </div>
-            </div>
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Local</label>
-                    <input type="text" formControlName="location"
-                        class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-green-500">
+                    <label class="form-label" for="ev-subtitle">Subtítulo</label>
+                    <input id="ev-subtitle" type="text" formControlName="subtitle" maxlength="255" class="form-input">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Carga Horária (horas)</label>
-                    <input type="number" min="1" formControlName="workload_hours"
-                        placeholder="Ex.: 8"
-                        class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-green-500">
-                    <p class="text-xs text-gray-500 mt-1">Usado no texto do certificado de participação.</p>
+                    <label class="form-label">Descrição</label>
+                    <quill-editor formControlName="description" class="w-full block" [styles]="{height: '200px'}"
+                        placeholder="Digite a descrição detalhada do evento aqui..." [modules]="{toolbar: [
+                            ['bold', 'italic', 'underline', 'strike'],
+                            [{'header': 1}, {'header': 2}],
+                            [{'list': 'ordered'}, {'list': 'bullet'}],
+                            ['clean']
+                        ]}">
+                    </quill-editor>
                 </div>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Capa do Evento</label>
-                    <input #imageInput type="file" accept="image/*" (change)="onFileSelected($event, 'image')"
-                        class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-green-500 bg-white">
-                    <p class="text-xs text-gray-500 mt-1">Tamanho recomendado: 1920 x 400 px. Usada no banner em
-                        telas grandes.</p>
-                    <ng-container *ngTemplateOutlet="coverPreview; context: {
-                        selected: previews.image,
-                        saved: eventToEdit?.image_path ? (eventToEdit | eventCover: 'desktop') : null,
-                        savedLabel: 'Capa atual',
-                        input: imageInput,
-                        control: 'image'
-                    }"></ng-container>
-                    <p *ngIf="isEditing" class="text-xs text-gray-500">Selecione uma nova imagem apenas se quiser
-                        alterar a capa atual.</p>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Capa do Evento (mobile)</label>
-                    <input #mobileImageInput type="file" accept="image/*" (change)="onFileSelected($event, 'mobile_image')"
-                        class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-1 focus:ring-green-500 bg-white">
-                    <p class="text-xs text-gray-500 mt-1">Tamanho recomendado: 360 x 200 px. Usada no banner do
-                        celular e nos cards da página inicial.</p>
-                    <p *ngIf="isEditing" class="text-xs text-gray-500">Se não enviar, a capa principal será usada no
-                        lugar.</p>
-                    <ng-container *ngTemplateOutlet="coverPreview; context: {
-                        selected: previews.mobile_image,
-                        saved: (eventToEdit?.mobile_image_path || eventToEdit?.image_path) ? (eventToEdit | eventCover: 'mobile') : null,
-                        savedLabel: eventToEdit?.mobile_image_path ? 'Capa mobile atual' : 'Capa atual (usando a principal)',
-                        input: mobileImageInput,
-                        control: 'mobile_image'
-                    }"></ng-container>
-                </div>
-            </div>
-
-            <ng-template #coverPreview let-selected="selected" let-saved="saved" let-savedLabel="savedLabel"
-                let-input="input" let-control="control">
-                <div *ngIf="selected || saved" class="mt-2 space-y-2">
-                    <div *ngIf="saved">
-                        <span class="block text-xs font-medium text-gray-500 mb-1">{{ savedLabel }}</span>
-                        <img [src]="saved" alt="Imagem salva"
-                            class="w-full h-28 object-cover rounded border border-gray-200 bg-gray-50"
-                            [class.opacity-50]="selected">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label" for="ev-date">Data e hora</label>
+                        <input id="ev-date" type="datetime-local" formControlName="date" class="form-input">
                     </div>
-                    <div *ngIf="selected">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-medium text-green-700">Nova imagem (será salva ao confirmar)</span>
-                            <button type="button" (click)="clearSelectedFile(input, control)"
-                                class="text-xs text-red-600 hover:text-red-800">Remover</button>
+                    <div>
+                        <label class="form-label" for="ev-capacity">Capacidade</label>
+                        <input id="ev-capacity" type="number" formControlName="capacity" class="form-input">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label" for="ev-location">Local</label>
+                        <input id="ev-location" type="text" formControlName="location" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label" for="ev-workload">Carga horária (horas)</label>
+                        <input id="ev-workload" type="number" min="1" formControlName="workload_hours"
+                            placeholder="Ex.: 8" class="form-input" aria-describedby="ev-workload-hint">
+                        <p id="ev-workload-hint" class="form-hint">Usado no texto do certificado de participação.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label" for="ev-image">Capa do evento</label>
+                        <input id="ev-image" #imageInput type="file" accept="image/*"
+                            (change)="onFileSelected($event, 'image')" class="form-input file-input">
+                        <p class="form-hint">Tamanho recomendado: 1920 x 400 px. Usada no banner em telas grandes.</p>
+                        <ng-container *ngTemplateOutlet="coverPreview; context: {
+                            selected: previews.image,
+                            saved: eventToEdit?.image_path ? (eventToEdit | eventCover: 'desktop') : null,
+                            savedLabel: 'Capa atual',
+                            input: imageInput,
+                            control: 'image'
+                        }"></ng-container>
+                        <p *ngIf="isEditing" class="form-hint">Selecione uma nova imagem apenas se quiser alterar a capa
+                            atual.</p>
+                    </div>
+                    <div>
+                        <label class="form-label" for="ev-mobile-image">Capa do evento (celular)</label>
+                        <input id="ev-mobile-image" #mobileImageInput type="file" accept="image/*"
+                            (change)="onFileSelected($event, 'mobile_image')" class="form-input file-input">
+                        <p class="form-hint">Tamanho recomendado: 360 x 200 px. Usada no banner do celular e nos cards
+                            da página inicial.</p>
+                        <p *ngIf="isEditing" class="form-hint">Se não enviar, a capa principal será usada no lugar.</p>
+                        <ng-container *ngTemplateOutlet="coverPreview; context: {
+                            selected: previews.mobile_image,
+                            saved: (eventToEdit?.mobile_image_path || eventToEdit?.image_path) ? (eventToEdit | eventCover: 'mobile') : null,
+                            savedLabel: eventToEdit?.mobile_image_path ? 'Capa mobile atual' : 'Capa atual (usando a principal)',
+                            input: mobileImageInput,
+                            control: 'mobile_image'
+                        }"></ng-container>
+                    </div>
+                </div>
+
+                <ng-template #coverPreview let-selected="selected" let-saved="saved" let-savedLabel="savedLabel"
+                    let-input="input" let-control="control">
+                    <div *ngIf="selected || saved" class="mt-3 space-y-3">
+                        <div *ngIf="saved">
+                            <span class="block text-xs font-medium text-zinc-500 mb-1">{{ savedLabel }}</span>
+                            <img [src]="saved" alt="Imagem salva"
+                                class="w-full h-28 object-cover rounded-lg border border-zinc-200 bg-zinc-50"
+                                [class.opacity-50]="selected">
                         </div>
-                        <img [src]="selected" alt="Nova imagem selecionada"
-                            class="w-full h-28 object-cover rounded border-2 border-green-500 bg-gray-50">
+                        <div *ngIf="selected">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-medium text-green-700">Nova imagem (será salva ao
+                                    confirmar)</span>
+                                <button type="button" (click)="clearSelectedFile(input, control)"
+                                    class="text-xs font-medium text-red-700 hover:underline">Remover</button>
+                            </div>
+                            <img [src]="selected" alt="Nova imagem selecionada"
+                                class="w-full h-28 object-cover rounded-lg border-2 border-primary bg-zinc-50">
+                        </div>
                     </div>
-                </div>
-            </ng-template>
+                </ng-template>
+            </div>
 
-            <div class="pt-4 flex justify-end space-x-3">
-                <button type="button" (click)="close()"
-                    class="px-4 py-2 border border-gray-300 rounded text-gray-700 hover:bg-gray-50 focus:outline-none">Cancelar</button>
-                <button type="submit" [disabled]="eventForm.invalid || isSubmitting"
-                    class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 focus:outline-none disabled:bg-green-400">
+            <div class="modal-footer">
+                <button type="button" (click)="close()" class="btn btn-secondary">Cancelar</button>
+                <button type="submit" [disabled]="eventForm.invalid || isSubmitting" class="btn btn-primary">
                     {{ isSubmitting ? 'Salvando...' : 'Salvar' }}
                 </button>
             </div>

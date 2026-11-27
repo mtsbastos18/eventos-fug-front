@@ -20,16 +20,37 @@ export interface TicketBatchAdmin {
   sort_order: number;
 }
 
+export type TicketTypeVisibility = 'public' | 'restricted';
+
+export type AccessCodeStatus = 'valid' | 'inactive' | 'expired' | 'exhausted';
+
+/** Link de acesso de tipo restrito (SDD-codigos-acesso-ingresso §6.2). */
+export interface TicketAccessCodeAdmin {
+  id: number;
+  ticket_type_id: number;
+  code: string;
+  label: string;
+  /** Nulo = sem limite próprio; o teto é o lote. */
+  max_uses: number | null;
+  expires_at: string | null;
+  is_active: boolean;
+  used_count: number;
+  remaining: number | null;
+  status: AccessCodeStatus;
+}
+
 export interface TicketTypeAdmin {
   id: number;
   event_id: number;
   name: string;
   description: string | null;
+  visibility: TicketTypeVisibility;
   min_per_order: number;
   max_per_order: number;
   is_active: boolean;
   sort_order: number;
   batches: TicketBatchAdmin[];
+  access_codes: TicketAccessCodeAdmin[];
 }
 
 /** Catálogo de ingressos no painel do organizador (SDD-venda-ingressos §7.2). */
@@ -64,6 +85,18 @@ export class TicketAdminService {
 
   deleteBatch(batchId: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.apiUrl}/ticket-batches/${batchId}`);
+  }
+
+  createAccessCode(typeId: number, payload: Partial<TicketAccessCodeAdmin>): Observable<TicketAccessCodeAdmin> {
+    return this.http.post<TicketAccessCodeAdmin>(`${this.apiUrl}/ticket-types/${typeId}/access-codes`, payload);
+  }
+
+  updateAccessCode(codeId: number, payload: Partial<TicketAccessCodeAdmin>): Observable<TicketAccessCodeAdmin> {
+    return this.http.put<TicketAccessCodeAdmin>(`${this.apiUrl}/access-codes/${codeId}`, payload);
+  }
+
+  deleteAccessCode(codeId: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.apiUrl}/access-codes/${codeId}`);
   }
 
   /** Virada manual do lote (decisão D7): vence data e saldo. */

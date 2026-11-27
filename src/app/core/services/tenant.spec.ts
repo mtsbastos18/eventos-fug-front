@@ -24,7 +24,7 @@ const publicBranding: Branding = {
   colors: { primary: '#aa0000', secondary: '#bb0000', accent: '#cc0000', surface: '#fafafa' },
 };
 
-const primaryColor = () => document.documentElement.style.getPropertyValue('--primary-dark');
+const primaryColor = () => document.documentElement.style.getPropertyValue('--brand');
 
 describe('TenantService — cliente do admin x cliente do site público', () => {
   let service: TenantService;

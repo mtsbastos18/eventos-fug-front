@@ -31,10 +31,25 @@ export interface TicketTypeOffer {
   next_batch: NextBatch | null;
 }
 
+/**
+ * Resultado do `?acesso=` na vitrine (SDD-codigos-acesso-ingresso §7.3).
+ * Código ruim não traz `label` nem `ticket_type_id`: não revela o que destravaria.
+ */
+export interface ShowcaseAccessCode {
+  status: 'valid' | 'invalid' | 'inactive' | 'expired' | 'exhausted';
+  message?: string;
+  label?: string;
+  ticket_type_id?: number;
+  remaining?: number | null;
+}
+
 export interface TicketShowcase {
   event: { id: number; title: string; slug: string; date: string; sells_tickets: boolean };
   ticket_types: TicketTypeOffer[];
   has_tickets_on_sale: boolean;
+  /** Nada público à venda, mas há ingresso por link: mostra "Inscrições por convite". */
+  has_restricted_offers: boolean;
+  access_code: ShowcaseAccessCode | null;
 }
 
 export interface TicketHolderInput {
@@ -96,5 +111,20 @@ export interface MyTicket {
   holder_name: string;
   order_code: string;
   event: { id: number; title: string; slug: string; date: string; location: string } | null;
+  tenant: { name: string; slug: string } | null;
+}
+
+/**
+ * Linha de "meus pedidos" (`GET /my/orders`). Vem do model cru, não do
+ * `present()` da tela do pedido — por isso não tem `checkout_url` nem itens.
+ */
+export interface MyOrder {
+  code: string;
+  status: OrderStatus;
+  quantity: number;
+  total: string;
+  expires_at: string | null;
+  created_at: string;
+  event: { id: number; title: string; slug: string; date: string } | null;
   tenant: { name: string; slug: string } | null;
 }

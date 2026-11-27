@@ -1,103 +1,159 @@
 <app-navbar></app-navbar>
 
-<div class="min-h-screen bg-gray-50 py-12">
+<div class="min-h-screen bg-zinc-50 py-12">
   <div class="max-w-md mx-auto px-4">
-    <div class="bg-white rounded-lg shadow-md p-8">
-
-      <div class="flex gap-2 mb-8 border-b">
-        <button type="button" (click)="switchTo('login')"
-          class="flex-1 pb-3 text-sm font-semibold border-b-2 transition"
-          [class.border-green-600]="mode() === 'login'"
-          [class.text-green-600]="mode() === 'login'"
-          [class.border-transparent]="mode() !== 'login'"
-          [class.text-gray-400]="mode() !== 'login'">
-          Já tenho conta
-        </button>
-        <button type="button" (click)="switchTo('register')"
-          class="flex-1 pb-3 text-sm font-semibold border-b-2 transition"
-          [class.border-green-600]="mode() === 'register'"
-          [class.text-green-600]="mode() === 'register'"
-          [class.border-transparent]="mode() !== 'register'"
-          [class.text-gray-400]="mode() !== 'register'">
-          Criar conta
-        </button>
-      </div>
-
-      <!-- ENTRAR -->
-      <form *ngIf="mode() === 'login'" [formGroup]="loginForm" (ngSubmit)="submitLogin()" class="space-y-5">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
-          <input type="email" formControlName="email" autocomplete="email"
-            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
-          <input type="password" formControlName="password" autocomplete="current-password"
-            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-        </div>
-
-        <button type="submit" [disabled]="isLoading()"
-          class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 rounded-md disabled:opacity-60">
-          {{ isLoading() ? 'Entrando…' : 'Entrar' }}
-        </button>
-
-        <p class="text-center text-sm">
-          <a [routerLink]="['/e', tenantSlug, 'recuperar-senha']" class="text-green-600 hover:underline">
-            Esqueci minha senha
-          </a>
+    <div class="card p-6 sm:p-8">
+      <!-- E-MAIL -->
+      <ng-container *ngIf="step() === 'email'">
+        <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Entrar</h1>
+        <p class="text-sm text-zinc-600 mt-1 mb-6">
+          Informe seu e-mail. Se você já tem conta, enviamos um código de acesso; se não, criamos
+          uma agora.
         </p>
-      </form>
 
-      <!-- CRIAR CONTA -->
-      <form *ngIf="mode() === 'register'" [formGroup]="registerForm" (ngSubmit)="submitRegister()" class="space-y-5">
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Nome completo</label>
-          <input type="text" formControlName="name" autocomplete="name"
-            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-        </div>
+        <form [formGroup]="emailForm" (ngSubmit)="submitEmail()" class="space-y-5">
+          <div>
+            <label class="form-label" for="auth-email">E-mail</label>
+            <input
+              id="auth-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              class="form-input"
+              autofocus
+            />
+          </div>
 
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
-          <input type="email" formControlName="email" autocomplete="email"
-            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-        </div>
+          <button type="submit" [disabled]="isLoading()" class="btn btn-primary btn-lg btn-block">
+            {{ isLoading() ? 'Aguarde…' : 'Continuar' }}
+          </button>
+        </form>
 
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">CPF</label>
-          <input type="text" formControlName="document" mask="000.000.000-00" [dropSpecialCharacters]="false"
-            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Telefone <span class="text-gray-400">(opcional)</span></label>
-          <input type="text" formControlName="phone" mask="(00) 00000-0000" [dropSpecialCharacters]="false"
-            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Senha</label>
-          <input type="password" formControlName="password" autocomplete="new-password"
-            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-          <p class="text-xs text-gray-400 mt-1">Mínimo de 8 caracteres.</p>
-        </div>
-
-        <div>
-          <label class="block text-sm font-medium text-gray-700 mb-1">Confirme a senha</label>
-          <input type="password" formControlName="password_confirmation" autocomplete="new-password"
-            class="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none">
-        </div>
-
-        <button type="submit" [disabled]="isLoading()"
-          class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 rounded-md disabled:opacity-60">
-          {{ isLoading() ? 'Criando…' : 'Criar conta e continuar' }}
-        </button>
-
-        <p class="text-xs text-gray-400 text-center">
+        <!-- <p class="text-xs text-zinc-500 text-center mt-5">
           Sua conta vale para todos os eventos da plataforma — você não precisa criar outra em cada organizador.
-        </p>
-      </form>
+        </p> -->
+      </ng-container>
 
+      <!-- CÓDIGO -->
+      <ng-container *ngIf="step() === 'code'">
+        <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Digite o código</h1>
+        <p class="text-sm text-zinc-600 mt-1 mb-6">
+          Enviamos um código de 6 dígitos para
+          <strong class="text-zinc-900 break-all">{{ email() }}</strong
+          >. Confira também a caixa de spam.
+        </p>
+
+        <form [formGroup]="codeForm" (ngSubmit)="submitCode()" class="space-y-5">
+          <div>
+            <label class="form-label" for="auth-code">Código de acesso</label>
+            <!-- Um único input real, transparente, por cima das 6 caixas: colar,
+                 o autopreenchimento do SMS/e-mail no celular e o backspace
+                 funcionam de graça, sem pular foco entre campos. -->
+            <div class="relative">
+              <div class="grid grid-cols-6 gap-2 sm:gap-3" aria-hidden="true">
+                <div
+                  *ngFor="let slot of codeSlots; let i = index"
+                  class="otp-box"
+                  [class.is-active]="codeFocused() && i === activeSlot()"
+                  [class.is-filled]="!!codeValue()[i]"
+                >
+                  <span *ngIf="codeValue()[i] as digit; else caret">{{ digit }}</span>
+                  <ng-template #caret>
+                    <span *ngIf="codeFocused() && i === activeSlot()" class="otp-caret"></span>
+                  </ng-template>
+                </div>
+              </div>
+              <input
+                id="auth-code"
+                type="text"
+                formControlName="code"
+                maxlength="6"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-text"
+                (input)="onCodeInput($event)"
+                (focus)="codeFocused.set(true)"
+                (blur)="codeFocused.set(false)"
+                autofocus
+              />
+            </div>
+          </div>
+
+          <button type="submit" [disabled]="isLoading()" class="btn btn-primary btn-lg btn-block">
+            {{ isLoading() ? 'Entrando…' : 'Entrar' }}
+          </button>
+        </form>
+
+        <div class="flex items-center justify-between gap-4 text-sm mt-5">
+          <button type="button" (click)="changeEmail()" class="link">Usar outro e-mail</button>
+          <button
+            type="button"
+            (click)="resendCode()"
+            [disabled]="resendIn() > 0 || isLoading()"
+            class="link disabled:no-underline disabled:text-zinc-400 disabled:cursor-not-allowed tabular-nums"
+          >
+            {{ resendIn() > 0 ? 'Reenviar em ' + resendIn() + ' s' : 'Reenviar código' }}
+          </button>
+        </div>
+      </ng-container>
+
+      <!-- CADASTRO -->
+      <ng-container *ngIf="step() === 'register'">
+        <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Criar sua conta</h1>
+        <p class="text-sm text-zinc-600 mt-1 mb-6">
+          Não encontramos uma conta com
+          <strong class="text-zinc-900 break-all">{{ email() }}</strong
+          >.
+          <button type="button" (click)="changeEmail()" class="link">Alterar</button>
+        </p>
+
+        <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" class="space-y-5">
+          <div>
+            <label class="form-label" for="reg-name">Nome completo</label>
+            <input
+              id="reg-name"
+              type="text"
+              formControlName="name"
+              autocomplete="name"
+              class="form-input"
+              autofocus
+            />
+          </div>
+
+          <div>
+            <label class="form-label" for="reg-document">CPF</label>
+            <input
+              id="reg-document"
+              type="text"
+              formControlName="document"
+              mask="000.000.000-00"
+              [dropSpecialCharacters]="false"
+              inputmode="numeric"
+              class="form-input"
+            />
+          </div>
+
+          <div>
+            <label class="form-label" for="reg-phone"
+              >Telefone <span class="font-normal text-zinc-500">(opcional)</span></label
+            >
+            <input
+              id="reg-phone"
+              type="text"
+              formControlName="phone"
+              mask="(00) 00000-0000"
+              [dropSpecialCharacters]="false"
+              inputmode="tel"
+              autocomplete="tel"
+              class="form-input"
+            />
+          </div>
+
+          <button type="submit" [disabled]="isLoading()" class="btn btn-primary btn-lg btn-block">
+            {{ isLoading() ? 'Criando…' : 'Criar conta e continuar' }}
+          </button>
+        </form>
+      </ng-container>
     </div>
   </div>
 </div>

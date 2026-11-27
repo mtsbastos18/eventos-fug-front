@@ -1,11 +1,14 @@
-<div class="min-h-screen bg-gray-50 flex items-center justify-center px-4">
-    <div class="w-full max-w-md text-center">
-        <h1 class="text-2xl font-semibold text-gray-900 mb-2">Nenhum cliente disponível</h1>
-        <p class="text-gray-500 mb-8">Sua conta ainda não está vinculada a nenhum cliente. Fale com o administrador
+<div class="min-h-screen bg-zinc-50 flex items-center justify-center px-4">
+    <div class="w-full max-w-md flex flex-col items-center text-center">
+        <span class="icon-tile icon-tile-neutral !h-12 !w-12 !rounded-full">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+        </span>
+        <h1 class="mt-4 text-2xl font-semibold text-zinc-900">Nenhum cliente disponível</h1>
+        <p class="mt-2 text-zinc-600 mb-8">Sua conta ainda não está vinculada a nenhum cliente. Fale com o administrador
             responsável para solicitar acesso.</p>
-        <button type="button" (click)="logout()"
-            class="px-4 py-2 rounded-md text-sm font-medium text-white bg-green-600 hover:bg-green-700 transition-colors">
-            Sair
-        </button>
+        <button type="button" (click)="logout()" class="btn btn-secondary">Sair</button>
     </div>
 </div>

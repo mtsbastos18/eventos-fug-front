@@ -127,7 +127,7 @@ export class TicketCheckoutComponent implements OnInit {
 
     this.isSubmitting.set(true);
 
-    this.tickets.createOrder(this.tenantSlug, cart.eventId, [...byBatch.values()]).subscribe({
+    this.tickets.createOrder(this.tenantSlug, cart.eventId, [...byBatch.values()], cart.accessCode).subscribe({
       next: (order) => {
         this.cartService.clear();
 
@@ -148,6 +148,7 @@ export class TicketCheckoutComponent implements OnInit {
         // CPF já inscrito, limite por pedido. Vale mais que um texto genérico.
         const message =
           err?.error?.errors?.items?.[0] ??
+          err?.error?.errors?.access_code?.[0] ??
           err?.error?.message ??
           'Não foi possível concluir o pedido.';
 
@@ -157,7 +158,11 @@ export class TicketCheckoutComponent implements OnInit {
   }
 
   back(): void {
-    this.router.navigate(['/e', this.tenantSlug, 'inscricao', this.cart()?.eventId]);
+    // Volta com o link de acesso, senão o ingresso restrito some da vitrine.
+    const accessCode = this.cart()?.accessCode;
+    this.router.navigate(['/e', this.tenantSlug, 'inscricao', this.cart()?.eventId], {
+      queryParams: accessCode ? { acesso: accessCode } : {},
+    });
   }
 }
 

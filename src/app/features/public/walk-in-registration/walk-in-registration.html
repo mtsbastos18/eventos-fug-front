@@ -1,0 +1,112 @@
+<app-navbar></app-navbar>
+
+<div class="min-h-[70vh] flex items-start sm:items-center justify-center px-4 py-8 sm:py-12 bg-zinc-50">
+    <div class="w-full max-w-md">
+
+        <div *ngIf="state === 'loading'" class="flex justify-center p-10" aria-label="Carregando">
+            <div class="spinner"></div>
+        </div>
+
+        <!-- Estados finais: link inválido, usado, expirado -->
+        <div *ngIf="state === 'not-found' || state === 'used' || state === 'expired'"
+            class="card p-8 flex flex-col items-center text-center">
+            <span class="icon-tile icon-tile-neutral !h-12 !w-12 !rounded-full">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6 6 18M6 6l12 12" />
+                </svg>
+            </span>
+            <h1 class="mt-4 text-xl font-semibold text-zinc-900">
+                {{ state === 'used' ? 'Link já utilizado' : state === 'expired' ? 'Link expirado' : 'Link inválido' }}
+            </h1>
+            <p class="mt-1 text-zinc-600">
+                {{ state === 'used'
+                ? 'Este link de cadastro já foi usado. Se não foi você, peça um novo ao operador na entrada.'
+                : 'Peça um novo QR code ao operador na entrada do evento.' }}
+            </p>
+        </div>
+
+        <!-- Cadastro concluído -->
+        <div *ngIf="state === 'done'" class="card p-8 flex flex-col items-center text-center">
+            <span class="icon-tile icon-tile-success !h-12 !w-12 !rounded-full">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+            </span>
+            <h1 class="mt-4 text-xl font-semibold text-zinc-900">Cadastro concluído</h1>
+            <p class="mt-1 text-zinc-600">
+                Tudo certo, {{ registeredName }}. Sua entrada em <strong>{{ info?.event?.title }}</strong> está
+                confirmada — é só avisar o operador.
+            </p>
+        </div>
+
+        <!-- Formulário -->
+        <div *ngIf="state === 'ready' && info" class="card !rounded-2xl overflow-hidden">
+            <div class="px-6 pt-6 pb-5 border-b border-zinc-100">
+                <p class="eyebrow">Cadastro na entrada</p>
+                <h1 class="mt-1 text-lg font-semibold text-zinc-900">{{ info.event.title }}</h1>
+                <p *ngIf="info.event.date || info.event.location" class="text-sm text-zinc-600">
+                    {{ info.event.date }}<span *ngIf="info.event.date && info.event.location"> · </span>{{
+                    info.event.location }}
+                </p>
+            </div>
+
+            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="px-6 py-6 space-y-4" novalidate>
+                <p class="text-sm text-zinc-600">Preencha seus dados para concluir a inscrição. Não é preciso criar
+                    conta.</p>
+
+                <div>
+                    <label class="form-label" for="wi-name">Nome completo</label>
+                    <input id="wi-name" type="text" formControlName="name" autocomplete="name" class="form-input">
+                    <p *ngIf="invalid('name')" class="form-error">Informe seu nome.</p>
+                </div>
+                <div>
+                    <label class="form-label" for="wi-email">E-mail</label>
+                    <input id="wi-email" type="email" formControlName="email" autocomplete="email"
+                        inputmode="email" class="form-input">
+                    <p class="form-hint">O certificado será enviado para este e-mail.</p>
+                    <p *ngIf="invalid('email')" class="form-error">Informe um e-mail válido.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label" for="wi-document">CPF</label>
+                        <input id="wi-document" type="text" formControlName="document" mask="000.000.000-00"
+                            inputmode="numeric" class="form-input">
+                        <p *ngIf="invalid('document')" class="form-error">Informe um CPF com 11 dígitos.</p>
+                    </div>
+                    <div>
+                        <label class="form-label" for="wi-phone">Telefone <span
+                                class="font-normal text-zinc-500">(opcional)</span></label>
+                        <input id="wi-phone" type="text" formControlName="phone" autocomplete="tel"
+                            mask="(00) 0000-0000||(00) 0 0000-0000" inputmode="tel" class="form-input">
+                    </div>
+                </div>
+                <div>
+                    <label class="form-label" for="wi-company">Empresa <span
+                            class="font-normal text-zinc-500">(opcional)</span></label>
+                    <input id="wi-company" type="text" formControlName="company" autocomplete="organization"
+                        class="form-input">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label" for="wi-position">Cargo <span
+                                class="font-normal text-zinc-500">(opcional)</span></label>
+                        <input id="wi-position" type="text" formControlName="position"
+                            autocomplete="organization-title" class="form-input">
+                    </div>
+                    <div>
+                        <label class="form-label" for="wi-city">Cidade <span
+                                class="font-normal text-zinc-500">(opcional)</span></label>
+                        <input id="wi-city" type="text" formControlName="city" autocomplete="address-level2"
+                            class="form-input">
+                    </div>
+                </div>
+
+                <p *ngIf="errorMessage" class="form-error" role="alert">{{ errorMessage }}</p>
+
+                <button type="submit" [disabled]="isSubmitting" class="btn btn-primary btn-lg btn-block">
+                    {{ isSubmitting ? 'Enviando...' : 'Concluir cadastro' }}
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

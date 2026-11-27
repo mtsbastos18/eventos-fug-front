@@ -1,139 +1,135 @@
-<div class="min-h-screen bg-gray-100">
+<div class="min-h-screen bg-zinc-50">
 
-    <!-- Sidebar (desktop) -->
-    <aside class="hidden md:flex md:flex-col w-64 bg-green-600 border-r border-gray-200 fixed inset-y-0 z-30">
-        <div class="h-16 flex items-center justify-center px-6 text-center border-gray-200">
-            <app-brand-logo heightClass="h-10"></app-brand-logo>
+    <!-- Conteúdo da barra lateral: o mesmo no desktop e na gaveta do celular. -->
+    <ng-template #sidebar>
+        <!-- Os logos dos clientes foram feitos para a faixa na cor da marca
+             (muitos são brancos), então o logo fica sobre uma placa da marca. -->
+        <div class="h-16 mt-3 mb-3 rounded-xl bg-primary flex items-center justify-center px-4">
+            <app-brand-logo heightClass="h-9 w-auto max-w-[180px] object-contain"></app-brand-logo>
         </div>
 
-        <!-- Indicador do cliente ativo + seletor, se houver mais de um -->
-        <div class="px-3 pb-2 relative" *ngIf="tenantService.currentTenant() as tenant">
+        <!-- Cliente ativo + seletor, se houver mais de um -->
+        <div class="relative" *ngIf="tenantService.currentTenant() as tenant">
             <button type="button" (click)="tenantMenuOpen = !tenantMenuOpen"
                 [disabled]="tenantService.availableTenants().length <= 1"
-                class="w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium text-white bg-black/10 disabled:cursor-default">
-                <span class="truncate">{{ tenant.name }}</span>
-                <svg *ngIf="tenantService.availableTenants().length > 1" class="h-4 w-4 flex-shrink-0" fill="none"
-                    stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                [attr.aria-expanded]="tenantMenuOpen"
+                [attr.aria-label]="'Cliente ativo: ' + tenant.name"
+                class="w-full flex items-center gap-2.5 p-2 rounded-lg border border-zinc-200 bg-white text-left hover:bg-zinc-50 transition-colors disabled:cursor-default disabled:hover:bg-white">
+                <span
+                    class="h-8 w-8 rounded-lg bg-primary text-primary-fg grid place-items-center text-xs font-bold uppercase flex-shrink-0">
+                    {{ tenant.name.charAt(0) }}
+                </span>
+                <span class="flex flex-col min-w-0 flex-1">
+                    <span class="text-sm font-semibold text-zinc-900 truncate">{{ tenant.name }}</span>
+                    <span class="text-xs text-zinc-500">Cliente ativo</span>
+                </span>
+                <svg *ngIf="tenantService.availableTenants().length > 1" class="h-4 w-4 text-zinc-500 flex-shrink-0"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m7 15 5 5 5-5M7 9l5-5 5 5" />
                 </svg>
             </button>
-            <div *ngIf="tenantMenuOpen" class="absolute left-3 right-3 mt-1 bg-white rounded-md shadow-lg z-40 py-1">
+            <div *ngIf="tenantMenuOpen"
+                class="absolute left-0 right-0 mt-1 bg-white rounded-lg border border-zinc-200 shadow-lg z-40 py-1 max-h-72 overflow-y-auto">
                 <button *ngFor="let membership of tenantService.availableTenants()" type="button"
                     (click)="switchTenant(membership.id)"
-                    class="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+                    class="w-full text-left px-3 py-2 text-sm text-zinc-700 hover:bg-zinc-100">
                     {{ membership.name }}
                 </button>
             </div>
         </div>
 
-        <nav class="flex-1 px-3 py-4 space-y-1">
-            <a routerLink="/admin/dashboard" routerLinkActive="bg-gray-50 text-red-700"
-                [routerLinkActiveOptions]="{ exact: true }"
-                class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-white  hover:bg-gray-50 hover:text-red-700 transition-colors">
-                <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <nav class="flex-1 mt-2 flex flex-col gap-0.5" aria-label="Menu principal">
+            <p class="nav-group">Geral</p>
+            <a routerLink="/admin/dashboard" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
+                (click)="mobileOpen = false" class="nav-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                        d="M4 5a1 1 0 011-1h5a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM13 5a1 1 0 011-1h5a1 1 0 011 1v2a1 1 0 01-1 1h-5a1 1 0 01-1-1V5zM13 12a1 1 0 011-1h5a1 1 0 011 1v7a1 1 0 01-1 1h-5a1 1 0 01-1-1v-7zM4 16a1 1 0 011-1h5a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3z" />
                 </svg>
                 Dashboard
             </a>
-            <a routerLink="/admin/events" routerLinkActive="bg-gray-50 text-red-700"
-                class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-gray-50 hover:text-red-700 transition-colors">
-                <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <a routerLink="/admin/events" routerLinkActive="is-active" (click)="mobileOpen = false" class="nav-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                Meus Eventos
+                Meus eventos
             </a>
-            <a routerLink="/admin/events/archived" routerLinkActive="bg-gray-50 text-red-700"
-                class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-gray-50 hover:text-red-700 transition-colors">
-                <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <a routerLink="/admin/events/archived" routerLinkActive="is-active" (click)="mobileOpen = false"
+                class="nav-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M5 8h14M5 8a2 2 0 01-2-2V4a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 01-2 2M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
                 </svg>
-                Eventos Arquivados
+                Eventos arquivados
             </a>
-            <a routerLink="/admin/pagamentos" routerLinkActive="bg-gray-50 text-red-700"
-                class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-gray-50 hover:text-red-700 transition-colors">
-                <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+            <p class="nav-group">Financeiro</p>
+            <a routerLink="/admin/pagamentos" routerLinkActive="is-active" (click)="mobileOpen = false"
+                class="nav-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                 </svg>
                 Pagamentos
             </a>
-            <a *ngIf="isMaster" routerLink="/admin/tenants" routerLinkActive="bg-gray-50 text-red-700"
-                class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-gray-50 hover:text-red-700 transition-colors">
-                <svg class="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m6-4.13a4 4 0 10-4-4 4 4 0 004 4zm6 0a4 4 0 10-4-4" />
-                </svg>
-                Clientes
-            </a>
+
+            <ng-container *ngIf="isMaster">
+                <p class="nav-group">Plataforma</p>
+                <a routerLink="/admin/tenants" routerLinkActive="is-active" (click)="mobileOpen = false"
+                    class="nav-item">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                    Clientes
+                </a>
+            </ng-container>
         </nav>
 
-        <div class="px-3 py-4 ">
-            <p class="px-3 text-sm text-white truncate">
-                Olá, {{ (authService.currentUser$ | async)?.name }}
-            </p>
-            <button (click)="logout()"
-                class="mt-2 w-full text-left px-3 py-2 rounded-md text-sm border-2 border-white font-medium text-white hover:bg-red-50 hover:text-red-700 transition-colors">
-                Sair
+        <div class="mt-4 pt-3 border-t border-zinc-200 flex items-center gap-2.5 px-1">
+            <span
+                class="h-8 w-8 rounded-full bg-zinc-100 text-zinc-700 grid place-items-center text-xs font-bold uppercase flex-shrink-0">
+                {{ ((authService.currentUser$ | async)?.name || '?').charAt(0) }}
+            </span>
+            <span class="flex-1 min-w-0 text-sm font-medium text-zinc-900 truncate">
+                {{ (authService.currentUser$ | async)?.name }}
+            </span>
+            <button type="button" (click)="logout()" class="btn btn-ghost btn-sm btn-icon" aria-label="Sair"
+                title="Sair">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4m7 14l5-5-5-5m5 5H9" />
+                </svg>
             </button>
         </div>
+    </ng-template>
+
+    <!-- Barra lateral (desktop) -->
+    <aside
+        class="hidden md:flex md:flex-col w-64 bg-white border-r border-zinc-200 fixed inset-y-0 z-30 px-3 pb-4 overflow-y-auto">
+        <ng-container *ngTemplateOutlet="sidebar"></ng-container>
     </aside>
 
-    <!-- Topbar (mobile) -->
+    <!-- Barra superior (celular) -->
     <header
-        class="md:hidden fixed top-0 inset-x-0 z-40 h-14 bg-white border-b border-gray-200 flex items-center px-4 gap-3">
-        <button (click)="mobileOpen = !mobileOpen" class="text-gray-600">
-            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        class="md:hidden fixed top-0 inset-x-0 z-40 h-14 bg-white border-b border-zinc-200 flex items-center px-3 gap-2">
+        <button type="button" (click)="mobileOpen = !mobileOpen" class="btn btn-ghost btn-icon"
+            aria-label="Abrir menu" [attr.aria-expanded]="mobileOpen">
+            <svg class="!h-5 !w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
         </button>
-        <app-brand-logo heightClass="h-8"></app-brand-logo>
+        <div class="h-10 rounded-lg bg-primary flex items-center px-3">
+            <app-brand-logo heightClass="h-7 w-auto max-w-[140px] object-contain"></app-brand-logo>
+        </div>
     </header>
 
-    <!-- Drawer (mobile) -->
+    <!-- Gaveta (celular) -->
     <div *ngIf="mobileOpen" class="md:hidden fixed inset-0 z-50 flex">
-        <div class="fixed inset-0 bg-gray-900/50" (click)="mobileOpen = false"></div>
-        <aside class="relative w-64 bg-green-600 h-full flex flex-col shadow-xl">
-            <div class="h-16 flex items-center px-6  border-gray-200">
-                <app-brand-logo heightClass="h-10"></app-brand-logo>
-            </div>
-            <nav class="flex-1 px-3 py-4 space-y-1">
-                <a routerLink="/admin/dashboard" routerLinkActive="bg-gray-50 text-red-700"
-                    [routerLinkActiveOptions]="{ exact: true }" (click)="mobileOpen = false"
-                    class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-gray-50 hover:text-red-700 transition-colors">
-                    Dashboard
-                </a>
-                <a routerLink="/admin/events" routerLinkActive="bg-gray-50 text-red-700" (click)="mobileOpen = false"
-                    class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-gray-50 hover:text-red-700transition-colors">
-                    Meus Eventos
-                </a>
-                <a routerLink="/admin/events/archived" routerLinkActive="bg-gray-50 text-red-700"
-                    (click)="mobileOpen = false"
-                    class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-gray-50 hover:text-red-700transition-colors">
-                    Eventos Arquivados
-                </a>
-                <a routerLink="/admin/pagamentos" routerLinkActive="bg-gray-50 text-red-700"
-                    (click)="mobileOpen = false"
-                    class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-gray-50 hover:text-red-700">
-                    Pagamentos
-                </a>
-                <a *ngIf="isMaster" routerLink="/admin/tenants" routerLinkActive="bg-gray-50 text-red-700"
-                    (click)="mobileOpen = false"
-                    class="flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium text-white hover:bg-gray-50 hover:text-red-700 transition-colors">
-                    Clientes
-                </a>
-            </nav>
-            <div class="px-3 py-4 ">
-                <p class="px-3 text-sm text-white truncate">
-                    Olá, {{ (authService.currentUser$ | async)?.name }}
-                </p>
-                <button (click)="logout()"
-                    class="mt-2 w-full text-left px-3 py-2 rounded-md text-sm font-medium text-red-700 hover:bg-red-50 transition-colors">
-                    Sair
-                </button>
-            </div>
+        <div class="fixed inset-0 bg-zinc-950/50" (click)="mobileOpen = false"></div>
+        <aside class="relative w-72 max-w-[85vw] bg-white h-full flex flex-col shadow-xl px-3 pb-4 overflow-y-auto">
+            <ng-container *ngTemplateOutlet="sidebar"></ng-container>
         </aside>
     </div>
 

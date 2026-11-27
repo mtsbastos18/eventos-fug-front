@@ -1,0 +1,21 @@
+<app-navbar></app-navbar>
+
+<div class="min-h-screen bg-zinc-50 py-12">
+  <div class="max-w-md mx-auto px-4">
+    <div class="card p-6 sm:p-8">
+      <h1 class="text-2xl font-bold tracking-tight text-zinc-900 mb-4">Confirmação de e-mail</h1>
+
+      <div *ngIf="isLoading()" class="flex justify-center py-8">
+        <div class="spinner"></div>
+      </div>
+
+      <ng-container *ngIf="!isLoading()">
+        <p class="text-zinc-700">{{ message() }}</p>
+
+        <button type="button" (click)="continue()" class="btn btn-primary btn-lg btn-block mt-6">
+          Continuar
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</div>

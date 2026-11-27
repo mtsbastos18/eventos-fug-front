@@ -1,0 +1,11 @@
+<div class="label__strip" [style.font-size.mm]="config?.fontSizeMm?.eventName">{{ eventTitle }}</div>
+<div class="label__body">
+    <div class="label__name" [style.font-size.mm]="config?.fontSizeMm?.name">{{ displayName }}</div>
+    <div *ngIf="config?.fields?.company && participant.company" [style.font-size.mm]="config?.fontSizeMm?.extra">
+        {{ participant.company }}</div>
+    <div *ngIf="config?.fields?.position && participant.position" [style.font-size.mm]="config?.fontSizeMm?.extra">
+        {{ participant.position }}</div>
+    <div *ngIf="config?.fields?.city && participant.city" [style.font-size.mm]="config?.fontSizeMm?.extra">
+        {{ participant.city }}</div>
+</div>
+<app-qr-code *ngIf="config?.showQrCode" [value]="participant.checkin_token || ''" [sizePx]="68"></app-qr-code>

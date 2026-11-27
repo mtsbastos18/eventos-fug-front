@@ -1,203 +1,1037 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
 @import 'quill/dist/quill.snow.css';
 
-:root {
-    --primary-dark: #820639;
-    --primary-bright: #f0b429;
-    --primary-medium: #a94f84;
-    --surface-light: #f6eef3;
-    --surface-base: #ffffff;
-    --warning-light: #fde8e7;
-}
-
-.text-green-600 {
-    color: var(--primary-dark) !important;
-}
-
-.bg-green-600 {
-    background-color: var(--primary-dark) !important;
-}
-
-.hover\:bg-green-700:hover {
-    background-color: var(--primary-bright) !important;
-}
-
-.focus\:ring-green-500:focus,
-.focus\:ring-green-500:focus-visible {
-    /* Halo de foco derivado da cor do tenant, não mais um vermelho fixo. */
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-dark) 25%, transparent) !important;
-}
-
-.focus\:border-green-500:focus,
-.focus\:border-green-500:focus-visible {
-    border-color: var(--primary-dark) !important;
-}
-
-.border-green-600 {
-    border-color: var(--primary-dark) !important;
-}
-
-.text-green-900,
-.hover\:text-green-900:hover {
-    /* Tom escurecido da cor do tenant, em vez de um vermelho-escuro fixo. */
-    color: color-mix(in srgb, var(--primary-dark) 75%, black) !important;
-}
-
-.text-red-500,
-.text-green-500 {
-    color: var(--primary-medium) !important;
-}
-
-.text-red-700 {
-    color: var(--primary-dark) !important;
-}
-
-.bg-red-100 {
-    background-color: var(--warning-light) !important;
-}
-
-.bg-red-600 {
-    background-color: var(--primary-dark) !important;
-}
-
-.hover\:bg-red-700:hover {
-    background-color: var(--primary-medium) !important;
-}
-
-.bg-red-800 {
-    background-color: color-mix(in srgb, var(--primary-dark) 75%, black) !important;
-}
-
-.hover\:bg-red-900:hover {
-    background-color: color-mix(in srgb, var(--primary-dark) 50%, black) !important;
-}
-
-.bg-gray-50,
-.bg-gray-200 {
-    background-color: var(--surface-light) !important;
-}
-
-.bg-gray-100,
-.bg-white {
-    background-color: var(--surface-base) !important;
-}
-
-.border-gray-100 {
-    border-color: var(--surface-light) !important;
-}
-
-.border-gray-200 {
-    border-color: var(--surface-base) !important;
-}
-
-.text-gray-900 {
-    color: #222 !important;
-}
-
-.text-gray-700 {
-    color: #4f4f4f !important;
-}
-
-.text-gray-600 {
-    color: #5f5f5f !important;
-}
-
-.text-gray-500 {
-    color: #707070 !important;
-}
-
-.text-gray-400 {
-    color: #8b8b8b !important;
-}
-
-.text-gray-700,
-.text-gray-600,
-.text-gray-500,
-.text-gray-400,
-.text-gray-900 {
-    transition: color 0.2s ease;
-}
-
-.bg-green-500 {
-    background-color: var(--primary-medium) !important;
-}
-
-.bg-green-700 {
-    background-color: var(--primary-bright) !important;
-}
-
-.hover\:text-orange:hover {
-    color: var(--primary-bright) !important;
-}
-
-.hover\:text-red-900:hover {
-    color: var(--primary-dark) !important;
-}
-
-.hover\:bg-blue-700:hover {
-    background-color: var(--primary-medium) !important;
-}
-
-.disabled\:bg-blue-400:disabled,
-.disabled\:bg-green-400:disabled,
-.disabled\:bg-green-300:disabled {
-    /* Versão clara da cor do tenant, para estado desabilitado. */
-    background-color: color-mix(in srgb, var(--primary-dark) 35%, white) !important;
-}
-
-.hover\:border-green-600:hover {
-    border-color: var(--primary-dark) !important;
-}
-
 /*
- * Variantes de verde que escapavam do tema e pintavam o verde literal do
- * Tailwind por cima da cor do cliente. Os verdes SEMÂNTICOS de sucesso
- * (bg-green-50/100, text-green-700/800, border-green-200: "Pago", check-in
- * aceito, "Enviado") ficam de fora de propósito: com um cliente de marca
- * vermelha, um aviso de sucesso não pode virar vermelho.
+ * Design system do Storia Eventos.
+ *
+ * A interface é neutra (cinzas "zinc") e a cor do cliente entra só onde tem
+ * função: ação principal, item ativo, foco e links. As variáveis --brand-* são
+ * escritas em runtime pelo TenantThemeService (core/utils/brand-colors.ts),
+ * que também calcula a cor do texto sobre a marca para manter o contraste.
+ * Os valores abaixo são o padrão da plataforma (Storia), usado fora do
+ * contexto de um cliente.
+ *
+ * Cores de estado (sucesso, aviso, erro, informação) são FIXAS e nunca vêm
+ * da marca: com um cliente de marca vermelha, sucesso continua verde.
  */
-.group:hover .group-hover\:text-green-600 {
-    color: var(--primary-dark) !important;
+:root {
+    --brand: #820639;
+    --brand-hover: #700531;
+    --brand-deep: #41031c;
+    --brand-soft: #f2e6eb;
+    --brand-soft-strong: #e4c8d3;
+    --brand-fg: #ffffff;
+    --brand-text: #820639;
+    --brand-accent: #f0b429;
 }
 
-.hover\:text-green-700:hover,
-.hover\:text-green-800:hover {
-    color: color-mix(in srgb, var(--primary-dark) 75%, black) !important;
+@theme inline {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --color-primary: var(--brand);
+    --color-primary-hover: var(--brand-hover);
+    --color-primary-deep: var(--brand-deep);
+    --color-primary-soft: var(--brand-soft);
+    --color-primary-soft-strong: var(--brand-soft-strong);
+    --color-primary-fg: var(--brand-fg);
+    --color-primary-text: var(--brand-text);
+    --color-accent: var(--brand-accent);
 }
 
-/* Botão de fechar sobre cabeçalho de modal na cor do cliente. */
-.hover\:text-green-200:hover {
-    color: color-mix(in srgb, var(--primary-dark) 25%, white) !important;
+@layer base {
+    /* No Tailwind 4 a borda sem cor usa currentColor; aqui volta a ser o cinza sutil. */
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-zinc-200);
+    }
+
+    html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+        background-color: var(--color-zinc-50);
+        color: var(--color-zinc-900);
+        font-family: var(--font-sans);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+    }
+
+    ::selection {
+        background-color: var(--brand-soft-strong);
+    }
 }
 
-.hover\:bg-green-800:hover {
-    background-color: color-mix(in srgb, var(--primary-dark) 75%, black) !important;
+@layer components {
+    /* ---------- Botões ---------- */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        height: 2.5rem;
+        padding: 0 1rem;
+        border-radius: 0.5rem;
+        border: 1px solid transparent;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+        transition:
+            background-color 0.15s ease,
+            border-color 0.15s ease,
+            color 0.15s ease,
+            box-shadow 0.15s ease;
+    }
+
+    .btn:disabled,
+    .btn[aria-disabled='true'] {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn svg {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+    }
+
+    .btn-sm {
+        height: 2rem;
+        padding: 0 0.75rem;
+        font-size: 0.8125rem;
+    }
+
+    .btn-lg {
+        height: 3rem;
+        padding: 0 1.25rem;
+        font-size: 1rem;
+        border-radius: 0.625rem;
+    }
+
+    .btn-icon {
+        width: 2.5rem;
+        padding: 0;
+    }
+
+    .btn-sm.btn-icon {
+        width: 2rem;
+    }
+
+    .btn-block {
+        width: 100%;
+    }
+
+    .btn-primary {
+        background-color: var(--brand);
+        color: var(--brand-fg);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background-color: var(--brand-hover);
+    }
+
+    .btn-secondary {
+        background-color: #fff;
+        color: var(--color-zinc-900);
+        border-color: var(--color-zinc-300);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background-color: var(--color-zinc-100);
+    }
+
+    .btn-ghost {
+        background-color: transparent;
+        color: var(--color-zinc-700);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+        background-color: var(--color-zinc-100);
+        color: var(--color-zinc-900);
+    }
+
+    .btn-danger {
+        background-color: var(--color-red-600);
+        color: #fff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+        background-color: var(--color-red-700);
+    }
+
+    .btn-danger-soft {
+        background-color: #fff;
+        color: var(--color-red-700);
+        border-color: var(--color-red-200);
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+        background-color: var(--color-red-50);
+    }
+
+    .btn-success {
+        background-color: var(--color-green-600);
+        color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+        background-color: var(--color-green-700);
+    }
+
+    /* ---------- Superfícies ---------- */
+    .card {
+        background-color: #fff;
+        border: 1px solid var(--color-zinc-200);
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--color-zinc-200);
+    }
+
+    .card-title {
+        font-size: 1rem;
+        line-height: 1.5rem;
+        font-weight: 600;
+        color: var(--color-zinc-900);
+    }
+
+    .card-body {
+        padding: 1.25rem;
+    }
+
+    .card-interactive {
+        transition:
+            box-shadow 0.15s ease,
+            transform 0.15s ease,
+            border-color 0.15s ease;
+    }
+
+    .card-interactive:hover {
+        box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.2);
+        transform: translateY(-2px);
+    }
+
+    /* ---------- Página do admin ---------- */
+    .admin-page {
+        padding: 1.5rem 1rem;
+        max-width: 80rem;
+        margin: 0 auto;
+    }
+
+    @media (min-width: 640px) {
+        .admin-page {
+            padding: 2rem 1.5rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .admin-page {
+            padding: 2rem 2rem;
+        }
+    }
+
+    .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .page-title {
+        font-size: 1.5rem;
+        line-height: 2rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--color-zinc-900);
+    }
+
+    .page-subtitle {
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: var(--color-zinc-600);
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--color-zinc-600);
+        margin-bottom: 0.75rem;
+    }
+
+    .back-link:hover {
+        color: var(--color-zinc-900);
+    }
+
+    .eyebrow {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--color-zinc-500);
+    }
+
+    .link {
+        color: var(--brand-text);
+        font-weight: 500;
+    }
+
+    .link:hover {
+        color: var(--brand-hover);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    /* ---------- Selos de status ---------- */
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        height: 1.375rem;
+        padding: 0 0.5rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .badge-dot::before {
+        content: '';
+        width: 0.375rem;
+        height: 0.375rem;
+        border-radius: 9999px;
+        background-color: currentColor;
+    }
+
+    .badge-neutral {
+        background-color: var(--color-zinc-100);
+        color: var(--color-zinc-700);
+    }
+
+    .badge-brand {
+        background-color: var(--brand-soft);
+        color: var(--brand-text);
+    }
+
+    .badge-success {
+        background-color: var(--color-green-50);
+        color: var(--color-green-800);
+    }
+
+    .badge-warning {
+        background-color: var(--color-amber-50);
+        color: var(--color-amber-800);
+    }
+
+    .badge-danger {
+        background-color: var(--color-red-50);
+        color: var(--color-red-700);
+    }
+
+    .badge-info {
+        background-color: var(--color-sky-50);
+        color: var(--color-sky-800);
+    }
+
+    /* ---------- Avisos inline ---------- */
+    .alert {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border-radius: 0.625rem;
+        border: 1px solid;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
+    .alert > svg {
+        width: 1.125rem;
+        height: 1.125rem;
+        flex-shrink: 0;
+        margin-top: 0.0625rem;
+    }
+
+    .alert-warning {
+        background-color: var(--color-amber-50);
+        border-color: var(--color-amber-200);
+        color: var(--color-amber-900);
+    }
+
+    .alert-info {
+        background-color: var(--color-sky-50);
+        border-color: var(--color-sky-200);
+        color: var(--color-sky-900);
+    }
+
+    .alert-success {
+        background-color: var(--color-green-50);
+        border-color: var(--color-green-200);
+        color: var(--color-green-900);
+    }
+
+    .alert-danger {
+        background-color: var(--color-red-50);
+        border-color: var(--color-red-200);
+        color: var(--color-red-900);
+    }
+
+    /* ---------- Ícone em quadrado (indicadores) ---------- */
+    .icon-tile {
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 0.625rem;
+        flex-shrink: 0;
+    }
+
+    .icon-tile svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .icon-tile-brand {
+        background-color: var(--brand-soft);
+        color: var(--brand-text);
+    }
+
+    .icon-tile-success {
+        background-color: var(--color-green-50);
+        color: var(--color-green-700);
+    }
+
+    .icon-tile-warning {
+        background-color: var(--color-amber-50);
+        color: var(--color-amber-700);
+    }
+
+    .icon-tile-info {
+        background-color: var(--color-sky-50);
+        color: var(--color-sky-700);
+    }
+
+    .icon-tile-neutral {
+        background-color: var(--color-zinc-100);
+        color: var(--color-zinc-700);
+    }
+
+    .icon-tile-danger {
+        background-color: var(--color-red-50);
+        color: var(--color-red-700);
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        line-height: 2rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-zinc-900);
+    }
+
+    .stat-label {
+        font-size: 0.8125rem;
+        line-height: 1.25rem;
+        color: var(--color-zinc-600);
+    }
+
+    /* ---------- Formulários ---------- */
+    .form-label {
+        display: block;
+        margin-bottom: 0.375rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        font-weight: 500;
+        color: var(--color-zinc-900);
+    }
+
+    .form-input {
+        display: block;
+        width: 100%;
+        min-height: 2.5rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--color-zinc-300);
+        border-radius: 0.5rem;
+        background-color: #fff;
+        color: var(--color-zinc-900);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+        transition:
+            border-color 0.15s ease,
+            box-shadow 0.15s ease;
+    }
+
+    .form-input::placeholder {
+        color: var(--color-zinc-400);
+    }
+
+    .form-input:focus,
+    .form-input:focus-visible {
+        outline: none;
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
+    }
+
+    .form-input:disabled,
+    .form-input[readonly] {
+        background-color: var(--color-zinc-50);
+        color: var(--color-zinc-500);
+    }
+
+    /* Caixa de um dígito do código de acesso (o input real fica invisível por cima). */
+    .otp-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 5 / 6;
+        border: 1px solid var(--color-zinc-300);
+        border-radius: 0.625rem;
+        background-color: #fff;
+        color: var(--color-zinc-900);
+        font-size: 1.5rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+        transition:
+            border-color 0.15s ease,
+            box-shadow 0.15s ease;
+    }
+
+    .otp-box.is-filled {
+        border-color: var(--color-zinc-400);
+    }
+
+    .otp-box.is-active {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
+    }
+
+    /* Cursor piscando na caixa vazia em foco, como num campo de texto. */
+    .otp-caret {
+        width: 2px;
+        height: 1.5rem;
+        background-color: var(--brand);
+        animation: otp-caret 1s step-end infinite;
+    }
+
+    @keyframes otp-caret {
+        50% {
+            opacity: 0;
+        }
+    }
+
+    .form-input.is-invalid,
+    .form-input.ng-invalid.ng-touched {
+        border-color: var(--color-red-500);
+    }
+
+    .form-input.is-invalid:focus,
+    .form-input.ng-invalid.ng-touched:focus {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-red-500) 20%, transparent);
+    }
+
+    select.form-input {
+        appearance: none;
+        padding-right: 2.25rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2371717a' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.625rem center;
+        background-size: 1rem;
+    }
+
+    textarea.form-input {
+        min-height: 5rem;
+    }
+
+    .file-input {
+        padding: 0.375rem;
+        cursor: pointer;
+    }
+
+    .file-input::file-selector-button {
+        margin-right: 0.75rem;
+        padding: 0.375rem 0.75rem;
+        border: 1px solid var(--color-zinc-300);
+        border-radius: 0.375rem;
+        background-color: var(--color-zinc-50);
+        color: var(--color-zinc-800);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .form-hint {
+        margin-top: 0.375rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--color-zinc-500);
+    }
+
+    .form-error {
+        margin-top: 0.375rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--color-red-700);
+    }
+
+    .form-check {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 0.25rem;
+        accent-color: var(--brand);
+    }
+
+    /* ---------- Tabelas ---------- */
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+    }
+
+    .data-table th {
+        padding: 0.625rem 1rem;
+        background-color: var(--color-zinc-50);
+        border-bottom: 1px solid var(--color-zinc-200);
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--color-zinc-600);
+        white-space: nowrap;
+    }
+
+    .data-table td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--color-zinc-100);
+        vertical-align: middle;
+        color: var(--color-zinc-700);
+    }
+
+    .data-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .data-table tbody tr:hover td {
+        background-color: var(--color-zinc-50);
+    }
+
+    /* ---------- Navegação ---------- */
+    .nav-item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.5rem 0.625rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-zinc-700);
+        transition:
+            background-color 0.15s ease,
+            color 0.15s ease;
+    }
+
+    .nav-item svg {
+        width: 1.125rem;
+        height: 1.125rem;
+        flex-shrink: 0;
+    }
+
+    .nav-item:hover {
+        background-color: var(--color-zinc-100);
+        color: var(--color-zinc-900);
+    }
+
+    .nav-item.is-active {
+        background-color: var(--brand-soft);
+        color: var(--brand-text);
+    }
+
+    .nav-item.is-active::before {
+        content: '';
+        position: absolute;
+        left: -0.75rem;
+        top: 0.375rem;
+        bottom: 0.375rem;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background-color: var(--brand);
+    }
+
+    .nav-group {
+        padding: 1rem 0.625rem 0.375rem;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--color-zinc-500);
+    }
+
+    .tabs {
+        display: flex;
+        gap: 0.25rem;
+        overflow-x: auto;
+        border-bottom: 1px solid var(--color-zinc-200);
+    }
+
+    .tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        margin-bottom: -1px;
+        padding: 0.625rem 0.75rem;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--color-zinc-600);
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .tab:hover {
+        color: var(--color-zinc-900);
+    }
+
+    .tab.is-active {
+        color: var(--brand-text);
+        border-bottom-color: var(--brand);
+    }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        height: 2rem;
+        padding: 0 0.75rem;
+        border-radius: 9999px;
+        border: 1px solid var(--color-zinc-200);
+        background-color: #fff;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--color-zinc-700);
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+
+    .chip:hover {
+        background-color: var(--color-zinc-100);
+    }
+
+    .chip.is-active {
+        background-color: var(--color-zinc-900);
+        border-color: var(--color-zinc-900);
+        color: #fff;
+    }
+
+    /* ---------- Modal ---------- */
+    .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        overflow-y: auto;
+        background-color: rgb(9 9 11 / 0.5);
+        backdrop-filter: blur(2px);
+    }
+
+    .modal-panel {
+        position: relative;
+        width: 100%;
+        max-height: calc(100vh - 2rem);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background-color: #fff;
+        border-radius: 1rem;
+        box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.3);
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--color-zinc-200);
+    }
+
+    .modal-title {
+        font-size: 1.125rem;
+        line-height: 1.75rem;
+        font-weight: 600;
+        color: var(--color-zinc-900);
+    }
+
+    .modal-body {
+        padding: 1.25rem;
+        overflow-y: auto;
+    }
+
+    .modal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        padding: 1rem 1.25rem;
+        border-top: 1px solid var(--color-zinc-200);
+        background-color: var(--color-zinc-50);
+    }
+
+    /* ---------- Público ---------- */
+    .brand-stripe {
+        height: 3px;
+        background-color: var(--brand);
+    }
+
+    .datebox {
+        display: flex;
+        flex-direction: column;
+        width: 3.25rem;
+        flex-shrink: 0;
+        overflow: hidden;
+        border: 1px solid var(--color-zinc-200);
+        border-radius: 0.625rem;
+        background-color: #fff;
+        text-align: center;
+    }
+
+    .datebox-month {
+        background-color: var(--brand-soft);
+        color: var(--brand-text);
+        font-size: 0.6875rem;
+        line-height: 1.125rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .datebox-day {
+        font-size: 1.25rem;
+        line-height: 1.875rem;
+        font-weight: 700;
+        color: var(--color-zinc-900);
+    }
+
+    /* Capa sem imagem: degradê da marca com um brilho da cor secundária. */
+    .brand-cover {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, var(--brand) 0%, var(--brand-deep) 100%);
+    }
+
+    .brand-cover::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(circle at 85% 12%, color-mix(in srgb, var(--brand-accent) 55%, transparent) 0, transparent 42%),
+            radial-gradient(circle at 8% 110%, rgb(255 255 255 / 0.2) 0, transparent 38%);
+    }
+
+    .progress {
+        height: 0.375rem;
+        overflow: hidden;
+        border-radius: 9999px;
+        background-color: var(--color-zinc-100);
+    }
+
+    .progress > span {
+        display: block;
+        height: 100%;
+        border-radius: 9999px;
+        background-color: var(--brand);
+    }
+
+    .spinner {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 9999px;
+        border: 3px solid var(--color-zinc-200);
+        border-top-color: var(--brand);
+        animation: spin 0.8s linear infinite;
+    }
+
+    .spinner-sm {
+        width: 1rem;
+        height: 1rem;
+        border-width: 2px;
+    }
+
+    .spinner-on-brand {
+        border-color: color-mix(in srgb, var(--brand-fg) 35%, transparent);
+        border-top-color: var(--brand-fg);
+    }
+
+    .prose-event {
+        font-size: 1rem;
+        line-height: 1.75rem;
+        color: var(--color-zinc-700);
+    }
+
 }
 
-.border-green-500 {
-    border-color: var(--primary-dark) !important;
+/* ---------- Toasts (ngx-toastr) ---------- */
+.toast-container .ngx-toastr {
+    border-radius: 0.75rem;
+    box-shadow: 0 16px 32px -12px rgb(0 0 0 / 0.35);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    padding: 0.875rem 1rem 0.875rem 3rem;
+    background-position: 1rem center;
+    opacity: 1;
 }
 
-.ring-green-600 {
-    --tw-ring-color: var(--primary-dark) !important;
+.toast-container .ngx-toastr:hover {
+    box-shadow: 0 20px 36px -12px rgb(0 0 0 / 0.4);
 }
 
-/* Controles nativos (range, checkbox) desenhados pelo navegador. */
-.accent-green-600 {
-    accent-color: var(--primary-dark) !important;
+.toast-title {
+    font-weight: 600;
 }
 
-/* Degradê de capa de evento sem imagem. */
-.from-green-600 {
-    --tw-gradient-from: var(--primary-dark) !important;
+.toast-success {
+    background-color: var(--color-green-700);
 }
 
-.to-green-800 {
-    --tw-gradient-to: color-mix(in srgb, var(--primary-dark) 70%, black) !important;
+.toast-error {
+    background-color: var(--color-red-700);
+}
+
+.toast-warning {
+    background-color: var(--color-amber-700);
+}
+
+.toast-info {
+    background-color: var(--color-sky-700);
+}
+
+/* ---------- Quill (editor e conteúdo renderizado) ---------- */
+.ql-toolbar.ql-snow {
+    border-color: var(--color-zinc-300);
+    border-top-left-radius: 0.5rem;
+    border-top-right-radius: 0.5rem;
+    background-color: var(--color-zinc-50);
+}
+
+.ql-container.ql-snow {
+    border-color: var(--color-zinc-300);
+    border-bottom-left-radius: 0.5rem;
+    border-bottom-right-radius: 0.5rem;
+}
+
+/* Fora de @layer: precisa vencer o quill.snow.css, que não usa camadas. */
+/* Descrições coladas do Google Docs vêm justificadas e com preto fixo
+   inline; justificado abre "rios" no texto e o preto puro destoa. O espaço
+   entre parágrafos vem da margem; os parágrafos vazios que o Quill usa como
+   "linha em branco" somem para não dobrar o espaçamento. */
+.prose-event .ql-align-justify,
+.prose-event.ql-editor .ql-align-justify {
+    text-align: left;
+}
+
+.prose-event [style*='color: rgb(0, 0, 0)'] {
+    color: inherit !important;
+}
+
+.prose-event p:has(> br:only-child) {
+    display: none;
+}
+
+.prose-event > * + *,
+.prose-event p + p {
+    margin-top: 0.875rem;
+}
+
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 img[src="logo.svg"] {
     max-height: 2.25rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Impressão de etiquetas (app-participant-label)
+   --------------------------------------------------------------------------- */
+
+/* Páginas nomeadas: cada etiqueta usa o @page do seu formato. Ficam aqui (e não
+   no CSS do componente) porque @page é sempre global. */
+@page label-29x90 {
+    size: 90mm 29mm;
+    margin: 0;
+}
+
+@page label-38x90 {
+    size: 90mm 38mm;
+    margin: 0;
+}
+
+/* Área de impressão do check-in por QR Code. O componente move esse elemento
+   para filho direto do <body>; durante a impressão automática só ele aparece. */
+.checkin-print-area {
+    display: none;
+}
+
+@media print {
+    body.checkin-label-printing > *:not(.checkin-print-area) {
+        display: none !important;
+    }
+
+    body.checkin-label-printing > .checkin-print-area {
+        display: block !important;
+    }
+
+    body.checkin-label-printing {
+        background: #fff !important;
+    }
 }

@@ -66,8 +66,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       if (error.status === 401) {
         if (forCustomer) {
           // Sessão do participante caiu: não mexe na sessão do admin nem
-          // manda para o login do painel, que é outro mundo.
-          customerAuth.logout();
+          // manda para o login do painel, que é outro mundo. `clearSession`, e
+          // não `logout`: este faz um POST que voltaria 401 e cairia aqui de
+          // novo, em loop.
+          customerAuth.clearSession();
         } else {
           authService.logout();
           router.navigate(['/login']);

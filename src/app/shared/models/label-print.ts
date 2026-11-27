@@ -9,6 +9,7 @@ export interface LabelConfig {
   align: 'left' | 'center' | 'right';
   nameFormat: 'full' | 'first';
   checkinOnPrint: boolean;
+  showQrCode: boolean;
 }
 
 export interface LabelPrintJob {
@@ -28,6 +29,7 @@ export const DEFAULT_LABEL_CONFIG: LabelConfig = {
   align: 'center',
   nameFormat: 'full',
   checkinOnPrint: true,
+  showQrCode: false,
 };
 
 export function loadLabelPrintConfig(): LabelConfig {
@@ -42,6 +44,7 @@ export function loadLabelPrintConfig(): LabelConfig {
       align: saved.align ?? DEFAULT_LABEL_CONFIG.align,
       nameFormat: saved.nameFormat ?? DEFAULT_LABEL_CONFIG.nameFormat,
       checkinOnPrint: saved.checkinOnPrint ?? DEFAULT_LABEL_CONFIG.checkinOnPrint,
+      showQrCode: saved.showQrCode ?? DEFAULT_LABEL_CONFIG.showQrCode,
     };
   } catch {
     // Preferências corrompidas no localStorage: ignora e mantém os defaults.

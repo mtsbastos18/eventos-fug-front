@@ -20,8 +20,12 @@ export interface CustomerRegisterPayload {
   email: string;
   document: string;
   phone?: string | null;
-  password: string;
-  password_confirmation: string;
   /** Só para o e-mail de verificação citar onde a conta nasceu (decisão D11). */
   tenant_slug?: string;
+}
+
+/** `code_sent`: a conta existe e o código foi enviado. `register`: e-mail sem conta. */
+export interface CustomerStartResponse {
+  status: 'code_sent' | 'register';
+  message?: string;
 }

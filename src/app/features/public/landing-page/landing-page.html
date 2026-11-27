@@ -1,150 +1,231 @@
 <app-navbar></app-navbar>
 
-<div class="min-h-screen bg-gray-50 pt-10 pb-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-zinc-50 flex flex-col">
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6">
+    <!-- Cabeçalho do cliente -->
+    <header class="pt-10 pb-8 sm:pt-12 flex items-center gap-5">
+      <!-- <app-brand-mark class="hidden sm:block" sizeClass="h-16 w-16 rounded-2xl p-2 text-xl"></app-brand-mark> -->
+      <div class="min-w-0">
+        <p class="eyebrow">Agenda</p>
+        <h1 class="mt-1 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900">
+          <ng-container *ngIf="tenantName; else agendaTitle"
+            >Eventos de {{ tenantName }}</ng-container
+          >
+          <ng-template #agendaTitle>Próximos eventos</ng-template>
+        </h1>
+        <p class="mt-1.5 text-base text-zinc-600">Próximos cursos e eventos.</p>
+      </div>
+    </header>
 
-        <!-- Cabeçalho Principal -->
-        <div class="text-center mb-12">
-            <h1 class="text-4xl font-extrabold text-gray-900 sm:text-5xl">
-                Agenda
-            </h1>
-            <p class="mt-3 text-xl text-gray-500 sm:mt-4">
-                Agenda para os próximos cursos e eventos.
-            </p>
+    <!-- Carregando -->
+    <div *ngIf="isLoading" class="space-y-6" aria-busy="true" aria-label="Carregando eventos">
+      <div class="card !rounded-2xl overflow-hidden animate-pulse grid md:grid-cols-[1.15fr_1fr]">
+        <div class="aspect-[16/9] md:aspect-auto md:min-h-[300px] bg-zinc-200"></div>
+        <div class="p-8 space-y-3">
+          <div class="h-6 bg-zinc-200 rounded w-2/3"></div>
+          <div class="h-4 bg-zinc-200 rounded w-1/2"></div>
+          <div class="h-4 bg-zinc-200 rounded w-full"></div>
         </div>
-
-        <!-- Estados de Carregamento e Erro -->
-        <div *ngIf="isLoading" class="flex justify-center my-20">
-            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
-        </div>
-
-        <div *ngIf="error" class="text-center text-red-500 bg-red-100 p-4 rounded-lg my-10 max-w-2xl mx-auto">
-            {{ error }}
-        </div>
-
-        <div *ngIf="!isLoading && !error && events.length === 0" class="text-center text-gray-500 my-20">
-            Nenhum evento disponível no momento.
-        </div>
-
-        <!-- Grid de Eventos Atuais -->
-        <div *ngIf="!isLoading && events.length > 0" class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-            <div *ngFor="let event of events"
-                class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col">
-                <!-- Imagem de Capa do Evento -->
-
-                <a [routerLink]="['/e', tenantSlug, 'inscricao', event.slug]">
-                    <ng-container *ngIf="event | eventCover:'mobile' as cover; else semCapa">
-                        <img [src]="cover" alt="Capa do evento" class="w-full h-48 object-cover">
-                    </ng-container>
-                    <ng-template #semCapa>
-                        <div class="w-full h-48 bg-gradient-to-br from-green-600 to-green-800"></div>
-                    </ng-template>
-                </a>
-
-                <div class="p-6 flex-1">
-                    <h3 class="text-xl font-bold text-gray-900 mb-2">{{ event.title }}</h3>
-                    <h4 *ngIf="event.subtitle" class="text-sm text-gray-600 mb-2 font-medium">{{ event.subtitle }}</h4>
-                    <div class="flex items-center text-sm text-gray-500 mb-2 text-capitalize">
-                        <svg class="w-5 h-5 mr-2 shrink-0 text-green-500" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
-                            </path>
-                        </svg>
-                        {{ event.date | date:'dd/MM/yyyy - EEEE':'UTC' }}
-                    </div>
-                    <div class="flex items-center text-sm text-gray-500 mb-2">
-                        <svg class="w-5 h-5 mr-2 shrink-0 text-green-500" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z">
-                            </path>
-                        </svg>
-                        {{ event.date | date:'HH:mm':'UTC' }}
-                    </div>
-                    <div class="flex items-center text-sm text-gray-500 mb-2">
-                        <svg class="w-5 h-5 mr-2 shrink-0 text-green-500" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
-                            </path>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        </svg>
-                        {{ event.location }}
-                    </div>
-                </div>
-                <div class="bg-gray-50 px-6 py-4">
-                    <a [routerLink]="['/e', tenantSlug, 'inscricao', event.slug]"
-                        class="block text-center w-full bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700 focus:outline-none transition-colors">
-                        Confirme sua presença
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Nova Seção: Eventos Passados -->
-        <div *ngIf="!isLoading && pastEvents.length > 0" class="mt-24 border-t border-gray-200 pt-16">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
-                    Eventos Passados
-                </h2>
-                <p class="mt-3 text-xl text-gray-500 sm:mt-4">
-                    Relembre os encontros e discussões que já realizamos.
-                </p>
-            </div>
-
-            <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-                <div *ngFor="let event of pastEvents"
-                    class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col">
-                    <!-- Imagem de Capa do Evento Passado -->
-                    <img [src]="(event | eventCover:'mobile') || coverPlaceholder"
-                        alt="Capa do evento passado" class="w-full h-48 object-cover">
-
-                    <div class="p-6 flex-1">
-                        <h3 class="text-xl font-bold text-gray-900 mb-2">{{ event.title }}</h3>
-                        <h4 *ngIf="event.subtitle" class="text-sm text-gray-600 mb-2 font-medium">{{ event.subtitle }}
-                        </h4>
-
-                        <div class="flex items-center text-sm text-gray-500 mb-2 text-capitalize">
-                            <svg class="w-5 h-5 mr-2 shrink-0 text-gray-400" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
-                                </path>
-                            </svg>
-                            {{ event.date | date:'dd/MM/yyyy - EEEE':'UTC' }}
-                        </div>
-                        <div class="flex items-center text-sm text-gray-500 mb-2">
-                            <svg class="w-5 h-5 mr-2 shrink-0 text-gray-400" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z">
-                                </path>
-                            </svg>
-                            {{ event.date | date:'HH:mm':'UTC' }}
-                        </div>
-                        <div class="flex items-center text-sm text-gray-500 mb-2">
-                            <svg class="w-5 h-5 mr-2 shrink-0 text-gray-400" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
-                                </path>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                            </svg>
-                            {{ event.location }}
-                        </div>
-                    </div>
-                    <div class="bg-gray-50 px-6 py-4">
-                        <a [routerLink]="['/e', tenantSlug, 'eventos-passados', event.slug]"
-                            class="block text-center w-full bg-green-600 text-white py-2 px-4 rounded hover:bg-green-700 focus:outline-none transition-colors">
-                            Confira como foi
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+      </div>
     </div>
+
+    <div *ngIf="error" class="alert alert-danger max-w-2xl mx-auto my-10" role="alert">
+      {{ error }}
+    </div>
+
+    <div
+      *ngIf="!isLoading && !error && events.length === 0"
+      class="card py-16 px-6 flex flex-col items-center text-center"
+    >
+      <span class="icon-tile icon-tile-neutral !h-12 !w-12 !rounded-full">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+          />
+        </svg>
+      </span>
+      <p class="mt-4 font-semibold text-zinc-900">Nenhum evento disponível no momento</p>
+      <p class="mt-1 text-sm text-zinc-600">Volte em breve para conferir a programação.</p>
+    </div>
+
+    <!-- Próximo evento, em destaque -->
+    <section *ngIf="!isLoading && featuredEvent as event" aria-labelledby="proximo-evento">
+      <h2 id="proximo-evento" class="eyebrow mb-3">Próximo evento</h2>
+      <a
+        [routerLink]="['/e', tenantSlug, 'inscricao', event.slug]"
+        class="card card-interactive !rounded-2xl overflow-hidden grid md:grid-cols-[1.15fr_1fr] group"
+      >
+        <div class="relative aspect-[16/9] md:aspect-auto md:min-h-[320px] brand-cover">
+          <!-- Fica por baixo da capa: aparece se não houver imagem ou se ela falhar. -->
+          <span
+            class="absolute z-[1] left-6 right-6 bottom-5 text-white text-3xl sm:text-4xl font-bold leading-tight tracking-tight"
+          >
+            {{ event.title }}
+          </span>
+          <img
+            *ngIf="event | eventCover: 'mobile' as cover"
+            [src]="cover"
+            alt=""
+            (error)="$any($event.target).style.display = 'none'"
+            class="absolute inset-0 z-10 w-full h-full object-cover"
+          />
+        </div>
+        <div class="p-6 sm:p-8 flex flex-col justify-center gap-4">
+          <div class="flex items-start gap-4">
+            <span class="datebox">
+              <span class="datebox-month">{{ event.date | date: 'MMM' : 'UTC' }}</span>
+              <span class="datebox-day">{{ event.date | date: 'dd' : 'UTC' }}</span>
+            </span>
+            <div class="min-w-0">
+              <h3
+                class="text-2xl font-bold tracking-tight text-zinc-900 leading-tight group-hover:text-primary-text"
+              >
+                {{ event.title }}
+              </h3>
+              <p class="mt-1 text-zinc-600 first-letter:uppercase">
+                {{ event.date | date: 'EEEE' : 'UTC' }} · {{ event.date | date: 'HH:mm' : 'UTC' }}
+              </p>
+            </div>
+          </div>
+          <p
+            *ngIf="excerpt(event.description) as summary"
+            class="text-[15px] leading-6 text-zinc-600"
+          >
+            {{ summary }}
+          </p>
+          <p *ngIf="event.location" class="flex items-center gap-2 text-sm text-zinc-600">
+            <svg
+              class="h-4 w-4 shrink-0 text-zinc-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
+            {{ event.location }}
+          </p>
+          <div class="pt-4 border-t border-zinc-100 flex justify-end">
+            <span class="btn btn-primary btn-lg">
+              {{ event.sells_tickets ? 'Garantir ingresso' : 'Ver detalhes' }}
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M5 12h14M12 5l7 7-7 7"
+                />
+              </svg>
+            </span>
+          </div>
+        </div>
+      </a>
+    </section>
+
+    <!-- Demais eventos -->
+    <section
+      *ngIf="!isLoading && otherEvents.length > 0"
+      class="mt-14"
+      aria-labelledby="proximos-eventos"
+    >
+      <h2 id="proximos-eventos" class="text-xl font-semibold text-zinc-900 mb-4">
+        Próximos eventos
+      </h2>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <a
+          *ngFor="let event of otherEvents"
+          [routerLink]="['/e', tenantSlug, 'inscricao', event.slug]"
+          class="card card-interactive !rounded-2xl overflow-hidden flex flex-col group"
+        >
+          <div class="relative aspect-[16/9] overflow-hidden brand-cover">
+            <img
+              *ngIf="event | eventCover: 'mobile' as cover"
+              [src]="cover"
+              alt=""
+              (error)="$any($event.target).style.display = 'none'"
+              class="absolute inset-0 z-10 w-full h-full object-cover"
+            />
+            <span
+              *ngIf="event.sells_tickets"
+              class="absolute top-3 left-3 z-20 badge bg-white/95 text-zinc-800 shadow-sm"
+              >Ingressos à venda</span
+            >
+          </div>
+          <div class="p-5 flex gap-4 flex-1">
+            <span class="datebox self-start">
+              <span class="datebox-month">{{ event.date | date: 'MMM' : 'UTC' }}</span>
+              <span class="datebox-day">{{ event.date | date: 'dd' : 'UTC' }}</span>
+            </span>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-semibold text-zinc-900 leading-snug group-hover:text-primary-text">
+                {{ event.title }}
+              </h3>
+              <p class="mt-1 text-sm text-zinc-600">
+                <span class="first-letter:uppercase inline-block">{{
+                  event.date | date: 'EEE, dd MMM' : 'UTC'
+                }}</span>
+                · {{ event.date | date: 'HH:mm' : 'UTC'
+                }}<ng-container *ngIf="event.location"> · {{ event.location }}</ng-container>
+              </p>
+              <p *ngIf="event.subtitle" class="mt-1.5 text-sm text-zinc-500 line-clamp-2">
+                {{ event.subtitle }}
+              </p>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Eventos passados -->
+    <section
+      *ngIf="!isLoading && pastEvents.length > 0"
+      class="mt-14"
+      aria-labelledby="eventos-passados"
+    >
+      <h2 id="eventos-passados" class="text-lg font-semibold text-zinc-900 mb-4">
+        Eventos que já aconteceram
+      </h2>
+      <div class="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        <a
+          *ngFor="let event of pastEvents"
+          [routerLink]="['/e', tenantSlug, 'eventos-passados', event.slug]"
+          class="card card-interactive overflow-hidden flex flex-col group"
+        >
+          <div
+            class="relative aspect-[16/7] overflow-hidden brand-cover grayscale opacity-80 transition duration-300 group-hover:grayscale-0 group-hover:opacity-100"
+          >
+            <img
+              *ngIf="event | eventCover: 'mobile' as cover"
+              [src]="cover"
+              alt=""
+              (error)="$any($event.target).style.display = 'none'"
+              class="absolute inset-0 z-10 w-full h-full object-cover"
+            />
+          </div>
+          <div class="px-4 py-3.5">
+            <h3 class="text-sm font-semibold text-zinc-900 leading-snug">{{ event.title }}</h3>
+            <p class="mt-0.5 text-xs text-zinc-500">
+              {{ event.date | date: 'dd MMM yyyy' : 'UTC' }}
+            </p>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <app-public-footer></app-public-footer>
 </div>

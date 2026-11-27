@@ -4,7 +4,7 @@ import { environment } from '../../../environments/environment';
 import { EventModel } from '../../shared/models/event';
 import { Participant } from '../../shared/models/participant';
 import { PaginatedResponse } from '../../shared/models/pagination';
-import { Observable } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { TenantService } from './tenant';
 
 export interface ParticipantFilters {
@@ -39,6 +39,17 @@ export class EventService {
 
   getPastEvents(): Observable<EventModel[]> {
     return this.http.get<EventModel[]>(`${this.publicBase}/events/past`);
+  }
+
+  /**
+   * Se a listagem pública do tenant (abertos + realizados) tem mais de um
+   * evento. Em caso de erro, assume que sim para não esconder a navegação.
+   */
+  hasMultiplePublicEvents(): Observable<boolean> {
+    return forkJoin([this.getPublicEvents(), this.getPastEvents()]).pipe(
+      map(([open, past]) => open.length + past.length > 1),
+      catchError(() => of(true)),
+    );
   }
 
   getPublicEventById(id: string): Observable<EventModel> {
@@ -116,6 +127,17 @@ export class EventService {
 
   checkinByToken(eventId: number, token: string): Observable<any> {
     return this.http.post(`${this.apiUrl}/admin/events/${eventId}/checkin`, { token });
+  }
+
+  /**
+   * Cadastro manual pelo admin (participante sem ingresso). Com `checkIn` a entrada
+   * já sai confirmada; sem ele, o participante fica inscrito aguardando o check-in.
+   */
+  registerWalkIn(eventId: number, data: Partial<Participant>, checkIn = true): Observable<any> {
+    return this.http.post(`${this.apiUrl}/admin/events/${eventId}/participants`, {
+      ...data,
+      check_in: checkIn,
+    });
   }
 
   confirmParticipantEntry(

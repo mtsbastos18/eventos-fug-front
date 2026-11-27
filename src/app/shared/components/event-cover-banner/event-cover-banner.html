@@ -3,7 +3,7 @@
     <picture class="cover-banner__backdrop" aria-hidden="true">
         <source media="(max-width: 767px)"
             [srcset]="(event() | eventCover:'mobile') || coverPlaceholder">
-        <img [src]="(event() | eventCover) || coverPlaceholder" alt="">
+        <img [src]="(event() | eventCover) || coverPlaceholder" alt="" (error)="useFallback($event)">
     </picture>
     <div class="cover-banner__shade"></div>
 
@@ -11,6 +11,6 @@
     <picture class="cover-banner__image">
         <source media="(max-width: 767px)"
             [srcset]="(event() | eventCover:'mobile') || coverPlaceholder">
-        <img [src]="(event() | eventCover) || coverPlaceholder" [alt]="alt()">
+        <img [src]="(event() | eventCover) || coverPlaceholder" [alt]="alt()" (error)="useFallback($event)">
     </picture>
 </div>

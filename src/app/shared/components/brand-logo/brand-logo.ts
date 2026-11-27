@@ -13,11 +13,14 @@ export class BrandLogoComponent {
   /** Classes Tailwind de altura repassadas pelo chamador (ex.: 'h-10'). */
   @Input() heightClass = 'h-10';
 
+  /** URL que falhou ao carregar; outra URL (troca de cliente) tenta de novo. */
+  failedUrl: string | null = null;
+
   get logoUrl(): string {
     return this.tenantService.currentTenant()?.logo_url ?? 'logo_.png';
   }
 
   get alt(): string {
-    return this.tenantService.currentTenant()?.name ?? 'Storia Eventos';
+    return this.tenantService.currentTenant()?.name ?? 'Muvens Eventos';
   }
 }

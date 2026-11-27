@@ -6,6 +6,7 @@ import {
   Customer,
   CustomerAuthResponse,
   CustomerRegisterPayload,
+  CustomerStartResponse,
 } from '../../shared/models/customer';
 
 /**
@@ -55,17 +56,48 @@ export class CustomerAuthService {
       .pipe(tap((res) => this.store(res)));
   }
 
-  login(credentials: { email: string; password: string }): Observable<CustomerAuthResponse> {
+  /**
+   * Primeiro passo da entrada, sem senha: se o e-mail tem conta, o backend
+   * manda o código de acesso; se não tem, a tela segue para o cadastro.
+   */
+  start(email: string, tenantSlug?: string): Observable<CustomerStartResponse> {
+    return this.http.post<CustomerStartResponse>(`${this.baseUrl}/auth/start`, {
+      email,
+      tenant_slug: tenantSlug || null,
+    });
+  }
+
+  verifyCode(email: string, code: string): Observable<CustomerAuthResponse> {
     return this.http
-      .post<CustomerAuthResponse>(`${this.baseUrl}/auth/login`, credentials)
+      .post<CustomerAuthResponse>(`${this.baseUrl}/auth/verify-code`, { email, code })
       .pipe(tap((res) => this.store(res)));
   }
 
   logout(): void {
     // O logout local não espera a API: se a rede falhar, o usuário não pode
     // ficar preso numa sessão que ele pediu para encerrar.
-    this.http.post(`${this.baseUrl}/auth/logout`, {}).subscribe({ error: () => {} });
-    this.clear();
+    //
+    // Sem token não há o que revogar, e a rota exige `auth:customer`: o POST
+    // voltaria 401 à toa.
+    if (this.token()) {
+      this.http.post(`${this.baseUrl}/auth/logout`, {}).subscribe({ error: () => {} });
+    }
+    this.clearSession();
+  }
+
+  /**
+   * Encerra só a sessão local, sem falar com a API.
+   *
+   * É o que o interceptor usa num 401: o token já foi recusado, e chamar
+   * `logout()` dali dispararia um POST que também volta 401 — que chamava
+   * `logout()` de novo, em loop, e ainda revogava o token de um login novo
+   * feito no meio do caminho.
+   */
+  clearSession(): void {
+    localStorage.removeItem(CustomerAuthService.TOKEN_KEY);
+    localStorage.removeItem(CustomerAuthService.CUSTOMER_KEY);
+    this.token.set(null);
+    this.currentCustomer.set(null);
   }
 
   me(): Observable<Customer> {
@@ -78,19 +110,6 @@ export class CustomerAuthService {
     return this.http
       .put<Customer>(`${this.baseUrl}/profile`, payload)
       .pipe(tap((customer) => this.cacheCustomer(customer)));
-  }
-
-  forgotPassword(email: string): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.baseUrl}/auth/forgot-password`, { email });
-  }
-
-  resetPassword(payload: {
-    token: string;
-    email: string;
-    password: string;
-    password_confirmation: string;
-  }): Observable<{ message: string }> {
-    return this.http.post<{ message: string }>(`${this.baseUrl}/auth/reset-password`, payload);
   }
 
   verifyEmail(email: string, token: string): Observable<{ message: string }> {
@@ -131,13 +150,6 @@ export class CustomerAuthService {
   private cacheCustomer(customer: Customer): void {
     localStorage.setItem(CustomerAuthService.CUSTOMER_KEY, JSON.stringify(customer));
     this.currentCustomer.set(customer);
-  }
-
-  private clear(): void {
-    localStorage.removeItem(CustomerAuthService.TOKEN_KEY);
-    localStorage.removeItem(CustomerAuthService.CUSTOMER_KEY);
-    this.token.set(null);
-    this.currentCustomer.set(null);
   }
 
   private readCached(): Customer | null {

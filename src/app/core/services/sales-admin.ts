@@ -18,6 +18,8 @@ export interface AdminOrder {
   paid_at: string | null;
   created_at: string;
   tickets_count: number;
+  /** Link de acesso usado no pedido (SDD-codigos-acesso-ingresso §8.4). */
+  access_code: { id: number; label: string; code: string } | null;
 }
 
 export interface FinancialReport {

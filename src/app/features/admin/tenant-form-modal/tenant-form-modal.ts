@@ -14,6 +14,7 @@ import { ToastrService } from 'ngx-toastr';
 import { of, switchMap } from 'rxjs';
 import { TenantAdminService } from '../../../core/services/tenant-admin';
 import { Tenant, TenantUserSummary } from '../../../shared/models/tenant';
+import { BrandPalette, brandPalette } from '../../../core/utils/brand-colors';
 
 type BrandAsset = 'logo' | 'favicon';
 
@@ -57,6 +58,8 @@ export class TenantFormModalComponent implements OnChanges, OnDestroy {
     certificate_prefix: [''],
     site_url: [''],
     status: ['active', Validators.required],
+    // Vazio na criação = padrão da plataforma, definido no backend.
+    platform_fee_percent: [null as number | null, [Validators.min(0), Validators.max(99.99)]],
     primary_color: ['#820639'],
     secondary_color: ['#f0b429'],
     accent_color: ['#a94f84'],
@@ -69,6 +72,11 @@ export class TenantFormModalComponent implements OnChanges, OnDestroy {
 
   get preview() {
     return this.tenantForm.value;
+  }
+
+  /** As mesmas variações que o tema aplica na interface, para o preview ser fiel. */
+  get previewPalette(): BrandPalette {
+    return brandPalette(this.preview.primary_color ?? '', this.preview.secondary_color);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -125,7 +133,12 @@ export class TenantFormModalComponent implements OnChanges, OnDestroy {
     if (this.tenantForm.invalid) return;
 
     this.isSubmitting = true;
-    const payload = this.tenantForm.value;
+    const payload = { ...this.tenantForm.value };
+    // Campo em branco não vai no payload: na criação o backend aplica a comissão
+    // padrão; na edição mantém a atual.
+    if (payload.platform_fee_percent === null || payload.platform_fee_percent === '') {
+      delete payload.platform_fee_percent;
+    }
 
     const request = this.isEditing
       ? this.tenantAdminService.updateTenant(this.tenantToEdit!.id, payload)
@@ -177,6 +190,7 @@ export class TenantFormModalComponent implements OnChanges, OnDestroy {
         certificate_prefix: this.tenantToEdit.certificate_prefix ?? '',
         site_url: this.tenantToEdit.site_url ?? '',
         status: this.tenantToEdit.status,
+        platform_fee_percent: Number(this.tenantToEdit.platform_fee_percent ?? 0),
         primary_color: this.tenantToEdit.primary_color,
         secondary_color: this.tenantToEdit.secondary_color,
         accent_color: this.tenantToEdit.accent_color,
@@ -185,6 +199,7 @@ export class TenantFormModalComponent implements OnChanges, OnDestroy {
     } else {
       this.tenantForm.reset({
         status: 'active',
+        platform_fee_percent: null,
         primary_color: '#7a3468',
         secondary_color: '#f0b429',
         accent_color: '#a94f84',

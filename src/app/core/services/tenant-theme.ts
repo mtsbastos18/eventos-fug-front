@@ -1,6 +1,18 @@
 import { Injectable, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Branding, Tenant } from '../../shared/models/tenant';
+import { brandPalette } from '../utils/brand-colors';
+
+const BRAND_PROPS = [
+  '--brand',
+  '--brand-hover',
+  '--brand-deep',
+  '--brand-soft',
+  '--brand-soft-strong',
+  '--brand-fg',
+  '--brand-text',
+  '--brand-accent',
+];
 
 @Injectable({
   providedIn: 'root',
@@ -15,11 +27,18 @@ export class TenantThemeService {
   apply(branding: Branding | Tenant): void {
     const root = document.documentElement.style;
     const colors = this.colorsOf(branding);
+    const palette = brandPalette(colors.primary, colors.secondary);
 
-    root.setProperty('--primary-dark', colors.primary);
-    root.setProperty('--primary-bright', colors.secondary);
-    root.setProperty('--primary-medium', colors.accent);
-    root.setProperty('--surface-light', colors.surface);
+    // Só a cor principal e a secundária entram na interface; as demais
+    // variações são derivadas para garantir contraste com qualquer marca.
+    root.setProperty('--brand', palette.brand);
+    root.setProperty('--brand-hover', palette.hover);
+    root.setProperty('--brand-deep', palette.deep);
+    root.setProperty('--brand-soft', palette.soft);
+    root.setProperty('--brand-soft-strong', palette.softStrong);
+    root.setProperty('--brand-fg', palette.fg);
+    root.setProperty('--brand-text', palette.text);
+    root.setProperty('--brand-accent', palette.accent);
 
     this.title.setTitle(`Eventos ${branding.name}`);
     this.setFavicon(branding.favicon_url ?? branding.logo_url ?? undefined);
@@ -29,12 +48,11 @@ export class TenantThemeService {
   reset(): void {
     const root = document.documentElement.style;
 
-    root.removeProperty('--primary-dark');
-    root.removeProperty('--primary-bright');
-    root.removeProperty('--primary-medium');
-    root.removeProperty('--surface-light');
+    for (const prop of BRAND_PROPS) {
+      root.removeProperty(prop);
+    }
 
-    this.title.setTitle('Storia Eventos');
+    this.title.setTitle('Muvens Eventos');
     this.setFavicon(undefined);
   }
 

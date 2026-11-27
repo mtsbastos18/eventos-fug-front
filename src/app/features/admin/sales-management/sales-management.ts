@@ -194,15 +194,15 @@ export class SalesManagementComponent implements OnInit {
 
   statusBadgeClass(status: string): string {
     return {
-      paid: 'bg-green-100 text-green-800',
-      paid_pending_review: 'bg-yellow-100 text-yellow-800',
-      pending: 'bg-orange-100 text-orange-800',
-      refunded: 'bg-red-100 text-red-800',
-      charged_back: 'bg-red-100 text-red-800',
-      expired: 'bg-gray-100 text-gray-600',
-      cancelled: 'bg-gray-100 text-gray-600',
-      failed: 'bg-gray-100 text-gray-600',
-    }[status] ?? 'bg-gray-100 text-gray-600';
+      paid: 'badge badge-success badge-dot',
+      paid_pending_review: 'badge badge-warning badge-dot',
+      pending: 'badge badge-warning badge-dot',
+      refunded: 'badge badge-danger badge-dot',
+      charged_back: 'badge badge-danger badge-dot',
+      expired: 'badge badge-neutral badge-dot',
+      cancelled: 'badge badge-neutral badge-dot',
+      failed: 'badge badge-neutral badge-dot',
+    }[status] ?? 'badge badge-neutral badge-dot';
   }
 
   canRefund(order: AdminOrder): boolean {

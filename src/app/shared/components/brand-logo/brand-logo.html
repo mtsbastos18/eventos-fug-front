@@ -1,1 +1,6 @@
-<img [src]="logoUrl" [alt]="alt" [class]="heightClass">
+<img *ngIf="!failedUrl || failedUrl !== logoUrl; else nameFallback" [src]="logoUrl" [alt]="alt" [class]="heightClass"
+    (error)="failedUrl = logoUrl">
+<!-- Arquivo do logo indisponível: mostra o nome em vez do ícone de imagem quebrada. -->
+<ng-template #nameFallback>
+    <span class="block max-w-[60vw] sm:max-w-xs font-semibold truncate text-primary-fg">{{ alt }}</span>
+</ng-template>

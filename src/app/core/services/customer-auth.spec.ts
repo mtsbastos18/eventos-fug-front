@@ -36,7 +36,7 @@ describe('CustomerAuthService', () => {
   });
 
   function respondToLogin(): void {
-    const req = http.expectOne((r) => r.url.endsWith('/customer/auth/login'));
+    const req = http.expectOne((r) => r.url.endsWith('/customer/auth/verify-code'));
     req.flush({
       access_token: 'token-do-participante',
       token_type: 'bearer',
@@ -57,7 +57,7 @@ describe('CustomerAuthService', () => {
     // congelava em `false`.
     expect(service.isAuthenticated()).toBe(false);
 
-    service.login({ email: 'ana@example.com', password: 'segredo123' }).subscribe();
+    service.verifyCode('ana@example.com', '123456').subscribe();
     respondToLogin();
 
     // Sem o token como sinal, isto continuaria `false` e o guard do checkout
@@ -67,7 +67,7 @@ describe('CustomerAuthService', () => {
   });
 
   it('reflete a saída imediatamente após o logout', () => {
-    service.login({ email: 'ana@example.com', password: 'segredo123' }).subscribe();
+    service.verifyCode('ana@example.com', '123456').subscribe();
     respondToLogin();
     expect(service.isAuthenticated()).toBe(true);
 
@@ -76,6 +76,18 @@ describe('CustomerAuthService', () => {
 
     expect(service.isAuthenticated()).toBe(false);
     expect(service.getToken()).toBeNull();
+  });
+
+  it('o primeiro passo só consulta o e-mail, sem abrir sessão', () => {
+    let status = '';
+    service.start('ana@example.com', 'empresa-teste').subscribe((res) => (status = res.status));
+
+    const req = http.expectOne((r) => r.url.endsWith('/customer/auth/start'));
+    expect(req.request.body).toEqual({ email: 'ana@example.com', tenant_slug: 'empresa-teste' });
+    req.flush({ status: 'code_sent' });
+
+    expect(status).toBe('code_sent');
+    expect(service.isAuthenticated()).toBe(false);
   });
 
   it('guarda e consome a intenção uma única vez', () => {
@@ -88,7 +100,7 @@ describe('CustomerAuthService', () => {
 
   it('usa uma chave de storage distinta da do admin', () => {
     // Um organizador testando a própria loja fica logado nos dois mundos.
-    service.login({ email: 'ana@example.com', password: 'segredo123' }).subscribe();
+    service.verifyCode('ana@example.com', '123456').subscribe();
     respondToLogin();
 
     expect(localStorage.getItem('storia_customer_token')).toBe('token-do-participante');

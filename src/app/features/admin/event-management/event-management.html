@@ -1,139 +1,133 @@
-<div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="admin-page">
 
-    <div class="flex justify-between items-center mb-6">
+    <div class="page-header">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Meus Eventos</h1>
-            <p class="text-sm text-gray-500 mt-1">Gerencie todos os seus eventos em um só lugar</p>
+            <h1 class="page-title">Meus eventos</h1>
+            <p class="page-subtitle">Gerencie todos os seus eventos em um só lugar.</p>
         </div>
-        <div class="flex items-center gap-3">
-            <a routerLink="/admin/events/archived"
-                class="px-4 py-2 rounded border border-gray-300 text-gray-700 hover:bg-gray-50 focus:outline-none">
-                Eventos Arquivados
+        <div class="flex items-center gap-2">
+            <a routerLink="/admin/events/archived" class="btn btn-secondary">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M5 8h14M5 8a2 2 0 01-2-2V4a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 01-2 2M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                </svg>
+                Arquivados
             </a>
-            <button (click)="openCreateModal()"
-                class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 focus:outline-none">
-                + Novo Evento
+            <button type="button" (click)="openCreateModal()" class="btn btn-primary">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" />
+                </svg>
+                Novo evento
             </button>
         </div>
     </div>
 
-    <div *ngIf="isLoading" class="flex justify-center p-10">
-        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600"></div>
+    <div *ngIf="isLoading" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3" aria-busy="true" aria-label="Carregando">
+        <div *ngFor="let i of [1, 2, 3]" class="card overflow-hidden animate-pulse">
+            <div class="aspect-[9/5] bg-zinc-200"></div>
+            <div class="p-5 space-y-3">
+                <div class="h-4 bg-zinc-200 rounded w-2/3"></div>
+                <div class="h-3 bg-zinc-200 rounded w-1/2"></div>
+            </div>
+        </div>
     </div>
 
-    <div *ngIf="error" class="bg-red-100 text-red-700 p-4 rounded mb-6">
-        {{ error }}
-    </div>
+    <div *ngIf="error" class="alert alert-danger mb-6" role="alert">{{ error }}</div>
 
-    <div *ngIf="!isLoading" class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-        <!-- Mesmo card da landing page, com as ações do admin no rodapé -->
-        <div *ngFor="let event of events"
-            class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col">
+    <div *ngIf="!isLoading" class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <article *ngFor="let event of events" class="card overflow-hidden flex flex-col">
 
-            <!-- Imagem de Capa do Evento -->
-            <div class="relative">
-                <ng-container *ngIf="event | eventCover:'mobile' as cover; else semCapa">
-                    <img [src]="cover" [alt]="event.title" class="w-full h-48 object-cover">
-                </ng-container>
-                <ng-template #semCapa>
-                    <div class="w-full h-48 bg-gradient-to-br from-green-600 to-green-800"></div>
-                </ng-template>
-                <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-xs font-semibold"
-                    [ngClass]="isPast(event) ? 'bg-gray-700 text-white' : 'bg-green-600 text-white'">
+            <!-- Capa: o degradê da marca fica por baixo para quando não há imagem. -->
+            <a [routerLink]="['/admin/events', event.id, 'participants']"
+                class="relative block aspect-[9/5] overflow-hidden brand-cover" [attr.aria-label]="event.title">
+                <img *ngIf="event | eventCover:'mobile' as cover" [src]="cover" alt=""
+                    (error)="$any($event.target).style.display = 'none'"
+                    class="absolute inset-0 z-10 w-full h-full object-cover">
+                <span class="absolute top-3 left-3 z-20 badge badge-dot shadow-sm"
+                    [ngClass]="isPast(event) ? 'badge-neutral' : 'badge-success'">
                     {{ isPast(event) ? 'Realizado' : 'Agendado' }}
                 </span>
-            </div>
+            </a>
 
-            <div class="p-6 flex-1">
-                <h3 class="text-xl font-bold text-gray-900 mb-2">{{ event.title }}</h3>
-                <h4 *ngIf="event.subtitle" class="text-sm text-gray-600 mb-2 font-medium">{{ event.subtitle }}</h4>
-                <div class="flex items-center text-sm text-gray-500 mb-2 text-capitalize">
-                    <svg class="w-5 h-5 mr-2 shrink-0 text-green-500" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
-                        </path>
-                    </svg>
-                    {{ event.date | date:'dd/MM/yyyy - EEEE':'UTC' }}
-                </div>
-                <div class="flex items-center text-sm text-gray-500 mb-2">
-                    <svg class="w-5 h-5 mr-2 shrink-0 text-green-500" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z">
-                        </path>
-                    </svg>
-                    {{ event.date | date:'HH:mm':'UTC' }}
-                </div>
-                <div class="flex items-center text-sm text-gray-500 mb-2">
-                    <svg class="w-5 h-5 mr-2 shrink-0 text-green-500" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
-                        </path>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    </svg>
-                    {{ event.location }}
+            <div class="p-5 flex gap-4 flex-1">
+                <span class="datebox self-start">
+                    <span class="datebox-month">{{ event.date | date:'MMM':'UTC' }}</span>
+                    <span class="datebox-day">{{ event.date | date:'dd':'UTC' }}</span>
+                </span>
+                <div class="min-w-0 flex-1">
+                    <h3 class="font-semibold text-zinc-900 leading-snug">
+                        <a [routerLink]="['/admin/events', event.id, 'participants']" class="hover:text-primary-text">{{
+                            event.title }}</a>
+                    </h3>
+                    <p *ngIf="event.subtitle" class="mt-0.5 text-sm text-zinc-600 line-clamp-1">{{ event.subtitle }}</p>
+                    <p class="mt-1.5 text-sm text-zinc-600 first-letter:uppercase">
+                        {{ event.date | date:'EEEE':'UTC' }} · {{ event.date | date:'HH:mm':'UTC' }}
+                    </p>
+                    <p *ngIf="event.location" class="mt-0.5 text-sm text-zinc-600 truncate">{{ event.location }}</p>
+
+                    <div *ngIf="event.capacity && event.participants_count !== undefined" class="mt-3">
+                        <div class="flex items-center justify-between text-xs text-zinc-600 mb-1">
+                            <span>Inscritos</span>
+                            <span class="tabular-nums">{{ event.participants_count }} / {{ event.capacity }}</span>
+                        </div>
+                        <div class="progress" aria-hidden="true">
+                            <span
+                                [style.width.%]="(event.participants_count! / event.capacity) * 100 > 100 ? 100 : (event.participants_count! / event.capacity) * 100"></span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="bg-gray-50 px-6 py-4 space-y-3">
-                <!-- Atalhos de gestão do evento. Em linha própria: na mesma
-                     linha dos botões, os dois `flex-1` não cabiam e o card
-                     transbordava. -->
+            <div class="px-5 pb-5 space-y-3">
+                <!-- Atalhos de gestão do evento -->
                 <div class="grid grid-cols-3 gap-2">
                     <a [routerLink]="['/admin/events', event.id, 'tickets']" title="Tipos de ingresso e lotes"
-                        class="group flex flex-col items-center gap-1.5 py-2.5 px-1 rounded-lg bg-white border border-gray-300 hover:border-green-600 transition-colors">
-                        <svg class="w-5 h-5 text-gray-400 group-hover:text-green-600 transition-colors" fill="none"
-                            stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
+                        class="btn btn-secondary !h-auto flex-col !gap-1 !px-1 !py-2 text-xs">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M15 5v2m0 4v2m0 4v2M5 5h14a2 2 0 012 2v3a2 2 0 000 4v3a2 2 0 01-2 2H5a2 2 0 01-2-2v-3a2 2 0 000-4V7a2 2 0 012-2z" />
                         </svg>
-                        <span class="text-xs font-medium text-gray-600 group-hover:text-green-600 transition-colors">Ingressos</span>
+                        Ingressos
                     </a>
-
                     <a [routerLink]="['/admin/events', event.id, 'orders']" title="Pedidos do evento"
-                        class="group flex flex-col items-center gap-1.5 py-2.5 px-1 rounded-lg bg-white border border-gray-300 hover:border-green-600 transition-colors">
-                        <svg class="w-5 h-5 text-gray-400 group-hover:text-green-600 transition-colors" fill="none"
-                            stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
+                        class="btn btn-secondary !h-auto flex-col !gap-1 !px-1 !py-2 text-xs">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.3 2.3A1 1 0 005.4 17H17M17 17a2 2 0 100 4 2 2 0 000-4zM9 19a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
-                        <span class="text-xs font-medium text-gray-600 group-hover:text-green-600 transition-colors">Vendas</span>
+                        Vendas
                     </a>
-
                     <a [routerLink]="['/admin/events', event.id, 'financial']" title="Resumo financeiro"
-                        class="group flex flex-col items-center gap-1.5 py-2.5 px-1 rounded-lg bg-white border border-gray-300 hover:border-green-600 transition-colors">
-                        <svg class="w-5 h-5 text-gray-400 group-hover:text-green-600 transition-colors" fill="none"
-                            stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
+                        class="btn btn-secondary !h-auto flex-col !gap-1 !px-1 !py-2 text-xs">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span class="text-xs font-medium text-gray-600 group-hover:text-green-600 transition-colors">Financeiro</span>
+                        Financeiro
                     </a>
                 </div>
 
-                <div class="flex gap-3">
-                    <a [routerLink]="['/admin/events', event.id, 'participants']"
-                        class="flex-1 text-center py-2 px-4 rounded border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 transition-colors">
-                        Ver Detalhes
-                    </a>
-                    <a [routerLink]="['/admin/events', event.id, 'participants']"
-                        class="flex-1 text-center py-2 px-4 rounded bg-green-600 text-white hover:bg-green-700 focus:outline-none transition-colors">
-                        Inscrições
-                    </a>
-                </div>
-                <button *ngIf="tenantService.canDeleteEvents()" (click)="archiveEvent(event)"
-                    class="block w-full text-center py-2 px-4 rounded border border-gray-300 bg-white text-gray-500 hover:bg-gray-100 transition-colors">
+                <a [routerLink]="['/admin/events', event.id, 'participants']" class="btn btn-primary btn-block">
+                    Gerenciar inscrições
+                </a>
+                <button *ngIf="tenantService.canDeleteEvents()" type="button" (click)="archiveEvent(event)"
+                    class="btn btn-ghost btn-sm btn-block text-zinc-600">
                     Arquivar
                 </button>
             </div>
-        </div>
+        </article>
 
-        <p *ngIf="events.length === 0" class="col-span-full text-center text-sm text-gray-500 py-12">
-            Nenhum evento encontrado.
-        </p>
+        <div *ngIf="events.length === 0" class="col-span-full card py-14 px-6 flex flex-col items-center text-center">
+            <span class="icon-tile icon-tile-neutral !h-12 !w-12 !rounded-full">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+            </span>
+            <p class="mt-4 font-semibold text-zinc-900">Nenhum evento encontrado</p>
+            <p class="mt-1 text-sm text-zinc-600">Crie o primeiro evento para começar a receber inscrições.</p>
+            <button type="button" (click)="openCreateModal()" class="btn btn-primary mt-5">Novo evento</button>
+        </div>
     </div>
 
     <app-event-form-modal [show]="showCreateModal" [eventToEdit]="null" (saved)="onEventSaved()"

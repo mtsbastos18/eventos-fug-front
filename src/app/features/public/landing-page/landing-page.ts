@@ -8,10 +8,12 @@ import { EventModel } from '../../../shared/models/event';
 import { NavbarComponent } from '../../../shared/components/navbar/navbar';
 import { EVENT_COVER_PLACEHOLDER, EventCoverPipe } from '../../../shared/pipes/event-cover.pipe';
 import { TenantService } from '../../../core/services/tenant';
+import { PublicFooterComponent } from '../../../shared/components/public-footer/public-footer';
+import { BrandMarkComponent } from '../../../shared/components/brand-mark/brand-mark';
 
 @Component({
   selector: 'app-landing-page',
-  imports: [CommonModule, NavbarComponent, RouterLink, EventCoverPipe],
+  imports: [CommonModule, NavbarComponent, RouterLink, EventCoverPipe, PublicFooterComponent, BrandMarkComponent],
   templateUrl: './landing-page.html',
   styleUrl: './landing-page.css',
 })
@@ -22,6 +24,27 @@ export class LandingPageComponent implements OnInit {
 
   get tenantSlug(): string {
     return this.tenantService.currentTenant()?.slug ?? '';
+  }
+
+  get tenantName(): string {
+    return this.tenantService.currentTenant()?.name ?? '';
+  }
+
+  /** O próximo evento ganha destaque; os demais vão para a grade. */
+  get featuredEvent(): EventModel | null {
+    return this.events[0] ?? null;
+  }
+
+  get otherEvents(): EventModel[] {
+    return this.events.slice(1);
+  }
+
+  /** Resumo em texto puro da descrição (que vem em HTML do editor). */
+  excerpt(html: string | undefined, maxLength = 200): string {
+    if (!html) return '';
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const text = (doc.body.textContent ?? '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+    return text.length > maxLength ? text.substring(0, maxLength).trim() + '…' : text;
   }
 
   events: EventModel[] = [];

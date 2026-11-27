@@ -1,6 +1,6 @@
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { TicketService } from '../../../core/services/ticket';
 import { TicketCartService, CartLine } from '../../../core/services/ticket-cart';
@@ -26,14 +26,20 @@ export class TicketShowcaseComponent implements OnInit {
   private cart = inject(TicketCartService);
   private customerAuth = inject(CustomerAuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private toastr = inject(ToastrService);
+
+  /** `?acesso=` do link enviado ao patrocinador (SDD-codigos-acesso-ingresso §8.3). */
+  accessCode: string | null = null;
 
   showcase = signal<TicketShowcase | null>(null);
   isLoading = signal(true);
   selection = signal<Record<number, number>>({});
 
   ngOnInit(): void {
-    this.tickets.showcase(this.tenantSlug(), this.eventId()).subscribe({
+    this.accessCode = this.route.snapshot.queryParamMap.get('acesso')?.trim() || null;
+
+    this.tickets.showcase(this.tenantSlug(), this.eventId(), this.accessCode).subscribe({
       next: (data) => {
         this.showcase.set(data);
         this.isLoading.set(false);
@@ -67,20 +73,19 @@ export class TicketShowcaseComponent implements OnInit {
    * Aparência do cartão conforme o estado.
    *
    * Num método, e não em várias ligações `[class.x]`: duas ligações para a
-   * mesma classe se atropelam, e `[class.hover:border-green-600]` não funciona
-   * porque o nome tem dois-pontos.
+   * mesma classe se atropelam.
    */
   cardClasses(offer: TicketTypeOffer): string {
     if (!offer.current_batch) {
-      return 'border-gray-300 opacity-70';
+      return 'bg-zinc-50/60 opacity-70';
     }
 
-    // Borda de 2px em vez de borda + ring: `ring-green-600` não está entre as
-    // classes que o tema remapeia para a cor do cliente, e pintava verde
-    // literal por cima de um tenant azul.
-    return this.quantityFor(offer) > 0
-      ? 'border-2 border-green-600 bg-gray-50'
-      : 'border border-gray-300 hover:border-green-600';
+    return this.quantityFor(offer) > 0 ? 'bg-primary-soft/40' : '';
+  }
+
+  /** O aviso de pagamento via PIX só faz sentido se há ingresso pago à venda. */
+  hasPaidOffers(data: TicketShowcase): boolean {
+    return data.ticket_types.some((offer) => offer.current_batch && !offer.current_batch.is_free);
   }
 
   total(): number {
@@ -119,6 +124,8 @@ export class TicketShowcaseComponent implements OnInit {
       eventId: data.event.id,
       eventTitle: data.event.title,
       lines,
+      // Só vale guardar código que destravou algo: código ruim só atrapalharia o pedido.
+      accessCode: data.access_code?.status === 'valid' ? this.accessCode : null,
     });
 
     const checkoutUrl = `/e/${this.tenantSlug()}/checkout`;

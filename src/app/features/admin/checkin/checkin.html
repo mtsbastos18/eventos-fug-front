@@ -1,56 +1,152 @@
-<div class="min-h-screen bg-gray-100 py-10">
-  <div class="max-w-full mx-auto px-4 sm:px-6 lg:px-8">
+<div class="admin-page">
 
-    <a [routerLink]="['/admin/events', eventId, 'participants']"
-      class="text-green-600 hover:text-green-900 text-sm flex items-center mb-2">
-      &larr; Voltar para Inscritos
-    </a>
-    <h1 class="text-2xl font-bold text-gray-900 mb-1">
-      Check-in {{ event ? '- ' + event.title : '' }}
-    </h1>
-    <p class="text-sm text-gray-500 mb-6">Aponte a câmera para o QR Code recebido por e-mail pelo participante.</p>
+  <a [routerLink]="['/admin/events', eventId, 'participants']" class="back-link">
+    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19-7-7 7-7M19 12H5" />
+    </svg>
+    Voltar para inscritos
+  </a>
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Check-in</p>
+      <h1 class="page-title mt-1">{{ event?.title || 'Check-in' }}</h1>
+      <p class="page-subtitle" *ngIf="inputMode === 'camera'">Aponte a câmera para o QR Code recebido por e-mail pelo participante.</p>
+      <p class="page-subtitle" *ngIf="inputMode === 'scanner'">Aproxime o QR Code do ingresso do leitor USB.</p>
+    </div>
+  </div>
 
-    <div class="bg-white shadow rounded-lg overflow-hidden max-w-4xl max-h-full 5 mx-auto">
-      <div class="relative bg-black">
-        <zxing-scanner [formats]="allowedFormats" [enable]="!isProcessing" [device]="currentDevice"
-          previewFitMode="cover" (camerasFound)="onCamerasFound($event)" (camerasNotFound)="onCamerasNotFound()"
-          (permissionResponse)="onPermissionResponse($event)" (scanSuccess)="onScanSuccess($event)"
-          class="block w-full aspect-square"></zxing-scanner>
-
-        <div *ngIf="isProcessing"
-          class="absolute inset-0 flex items-center justify-center bg-black/50 text-white text-sm font-medium">
-          Processando leitura...
-        </div>
+  <div class="card overflow-hidden max-w-xl mx-auto">
+    <!-- Forma de leitura -->
+    <div class="px-5 py-3 flex items-center justify-between gap-3 border-b border-zinc-200">
+      <span class="text-sm font-medium text-zinc-800" id="input-mode-label">Leitura do QR Code</span>
+      <div class="inline-flex rounded-lg border border-zinc-200 p-0.5 bg-zinc-50" role="radiogroup"
+        aria-labelledby="input-mode-label">
+        <button type="button" role="radio" class="px-3 py-1.5 text-sm rounded-md transition"
+          [attr.aria-checked]="inputMode === 'camera'"
+          [ngClass]="inputMode === 'camera' ? 'bg-white shadow-sm font-medium text-zinc-900' : 'text-zinc-500 hover:text-zinc-800'"
+          (click)="onInputModeChange('camera')">Câmera</button>
+        <button type="button" role="radio" class="px-3 py-1.5 text-sm rounded-md transition"
+          [attr.aria-checked]="inputMode === 'scanner'"
+          [ngClass]="inputMode === 'scanner' ? 'bg-white shadow-sm font-medium text-zinc-900' : 'text-zinc-500 hover:text-zinc-800'"
+          (click)="onInputModeChange('scanner')">Leitor USB</button>
       </div>
+    </div>
 
-      <div class="p-4">
-        <div *ngIf="!hasCameraPermission" class="bg-red-100 text-red-700 p-3 rounded text-sm mb-3">
+    <!-- Leitor USB (modo teclado): o aparelho digita o conteúdo do QR + Enter neste campo. -->
+    <div *ngIf="inputMode === 'scanner'" class="p-5 border-b border-zinc-200 cursor-text" (click)="focusScanner()">
+      <div class="rounded-2xl border-2 px-5 py-8 flex flex-col items-center gap-3 text-center transition"
+        [ngClass]="isProcessing ? 'border-zinc-300 bg-zinc-50' : scannerReady ? 'border-green-500 bg-green-50' : 'border-amber-400 bg-amber-50'">
+        <span *ngIf="isProcessing" class="spinner"></span>
+        <svg *ngIf="!isProcessing" class="h-10 w-10" [ngClass]="scannerReady ? 'text-green-600' : 'text-amber-600'"
+          fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8" />
+        </svg>
+        <p class="font-semibold" aria-live="polite"
+          [ngClass]="isProcessing ? 'text-zinc-700' : scannerReady ? 'text-green-800' : 'text-amber-800'">
+          {{ isProcessing ? 'Processando leitura…' : scannerReady ? 'Leitor pronto — aguardando QR Code' : 'Clique aqui para ativar o leitor' }}
+        </p>
+        <p *ngIf="!scannerReady && !isProcessing" class="text-xs text-amber-700">
+          O leitor só funciona com esta área ativa.
+        </p>
+        <label for="scanner-input" class="sr-only">Código lido pelo leitor USB</label>
+        <input #scannerInput id="scanner-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+          class="form-input text-center font-mono text-xs w-full max-w-sm" placeholder="O código lido aparece aqui"
+          (keydown.enter)="$event.preventDefault(); onScannerEnter(scannerInput)" (focus)="scannerReady = true"
+          (blur)="scannerReady = false" />
+      </div>
+    </div>
+
+    <div *ngIf="inputMode === 'camera'" class="relative bg-zinc-950">
+      <zxing-scanner [formats]="allowedFormats" [enable]="!isProcessing" [device]="currentDevice"
+        previewFitMode="cover" (camerasFound)="onCamerasFound($event)" (camerasNotFound)="onCamerasNotFound()"
+        (permissionResponse)="onPermissionResponse($event)" (scanSuccess)="onScanSuccess($event)"
+        class="block w-full aspect-square"></zxing-scanner>
+
+      <!-- Moldura de mira -->
+      <div class="pointer-events-none absolute inset-10 rounded-2xl border-2 border-white/70" aria-hidden="true"></div>
+
+      <div *ngIf="isProcessing"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-zinc-950/60 text-white text-sm font-medium">
+        <span class="spinner !border-white/30 !border-t-white"></span>
+        Processando leitura...
+      </div>
+    </div>
+
+    <!-- Impressão automática da etiqueta -->
+    <div class="px-5 py-3 flex items-center justify-between gap-3 border-b border-zinc-200">
+      <label for="auto-print" class="text-sm font-medium text-zinc-800">
+        Imprimir etiqueta automaticamente
+        <span class="block text-xs font-normal text-zinc-500">Ao confirmar a entrada pelo QR Code.</span>
+      </label>
+      <input id="auto-print" type="checkbox" class="h-5 w-5 accent-current" [ngModel]="autoPrint"
+        (ngModelChange)="onAutoPrintChange($event)" name="autoPrint" />
+    </div>
+
+    <!-- Resultado da última leitura -->
+    <div *ngIf="lastCheckin" class="px-5 py-4 flex items-center gap-3" aria-live="polite"
+      [ngClass]="lastCheckin.success ? 'bg-green-50 text-green-900' : 'bg-red-50 text-red-900'">
+      <span class="icon-tile !h-9 !w-9 !rounded-full"
+        [ngClass]="lastCheckin.success ? 'bg-green-600 text-white' : 'bg-red-600 text-white'">
+        <svg *ngIf="lastCheckin.success" class="!h-5 !w-5" fill="none" stroke="currentColor" stroke-width="2.5"
+          viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5" />
+        </svg>
+        <svg *ngIf="!lastCheckin.success" class="!h-5 !w-5" fill="none" stroke="currentColor" stroke-width="2.5"
+          viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </span>
+      <p class="font-medium">
+        <span *ngIf="lastCheckin.success">Entrada confirmada{{ lastCheckin.name ? ' — ' + lastCheckin.name : ''
+          }}.</span>
+        <span *ngIf="!lastCheckin.success">Check-in não realizado{{ lastCheckin.name ? ' — ' + lastCheckin.name : ''
+          }}.</span>
+      </p>
+      <button *ngIf="lastCheckin.participant" type="button" class="btn btn-ghost btn-sm ml-auto shrink-0"
+        (click)="printLabel(lastCheckin.participant)">
+        {{ lastCheckin.success && autoPrint ? 'Reimprimir etiqueta' : 'Imprimir etiqueta' }}
+      </button>
+    </div>
+
+    <div *ngIf="inputMode === 'camera'" class="p-5 space-y-3">
+      <div *ngIf="!hasCameraPermission" class="alert alert-danger">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <p>
           Permissão de câmera negada. Utilize o check-in manual na
           <a [routerLink]="['/admin/events', eventId, 'participants']" class="underline font-medium">listagem de
             inscritos</a>.
-        </div>
-        <div *ngIf="!hasDevices" class="bg-red-100 text-red-700 p-3 rounded text-sm mb-3">
-          Nenhuma câmera disponível neste dispositivo.
-        </div>
-
-        <div *ngIf="availableDevices.length > 1" class="flex items-center gap-2">
-          <label class="text-sm text-gray-600">Câmera:</label>
-          <select class="px-2 py-1 border border-gray-300 rounded text-sm" [ngModel]="currentDevice"
-            (ngModelChange)="currentDevice = $event" name="device">
-            <option *ngFor="let device of availableDevices" [ngValue]="device">
-              {{ device.label || 'Câmera' }}
-            </option>
-          </select>
-        </div>
-
-        <div *ngIf="lastCheckin" class="mt-3 p-3 rounded text-sm"
-          [ngClass]="lastCheckin.success ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
-          <span *ngIf="lastCheckin.success">Entrada confirmada{{ lastCheckin.name ? ' — ' + lastCheckin.name : ''
-            }}.</span>
-          <span *ngIf="!lastCheckin.success">Check-in não realizado{{ lastCheckin.name ? ' — ' + lastCheckin.name : ''
-            }}.</span>
-        </div>
+        </p>
       </div>
+      <div *ngIf="!hasDevices" class="alert alert-danger">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <p>Nenhuma câmera disponível neste dispositivo.</p>
+      </div>
+
+      <div *ngIf="availableDevices.length > 1">
+        <label class="form-label" for="camera-device">Câmera</label>
+        <select id="camera-device" class="form-input" [ngModel]="currentDevice"
+          (ngModelChange)="currentDevice = $event" name="device">
+          <option *ngFor="let device of availableDevices" [ngValue]="device">
+            {{ device.label || 'Câmera' }}
+          </option>
+        </select>
+      </div>
+
+      <p *ngIf="hasCameraPermission && hasDevices && availableDevices.length <= 1 && !lastCheckin"
+        class="text-sm text-zinc-500 text-center">Aguardando leitura do QR Code…</p>
     </div>
   </div>
+</div>
+
+<!-- Área de impressão: movida para o <body> no ngAfterViewInit; só aparece no papel. -->
+<div #printArea class="checkin-print-area" aria-hidden="true">
+  <app-participant-label *ngIf="labelToPrint" [participant]="labelToPrint" [eventTitle]="event?.title || ''"
+    [config]="labelConfig"></app-participant-label>
 </div>

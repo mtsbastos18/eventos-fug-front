@@ -32,6 +32,8 @@ export class PastEventComponent implements OnInit {
 
   event: any | null = null; // Usando any caso a model ainda não tenha os campos de video e galeria
   isLoading = true;
+  /** O link "Todos os eventos" só aparece se houver outro evento para ver. */
+  showAllEventsLink = false;
   error = '';
   storageUrl = environment.storageUrl;
 
@@ -44,6 +46,9 @@ export class PastEventComponent implements OnInit {
   showImageModal = false;
   modalImageUrl = '';
   ngOnInit(): void {
+    this.eventService
+      .hasMultiplePublicEvents()
+      .subscribe((multiple) => (this.showAllEventsLink = multiple));
     const idParam = this.route.snapshot.paramMap.get('id');
     if (idParam) {
       this.loadEventDetails(idParam);

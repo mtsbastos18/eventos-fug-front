@@ -1,17 +1,20 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { QuillModule } from 'ngx-quill';
 import { NgxMaskDirective, NgxMaskPipe } from 'ngx-mask';
-import { Subject, switchMap } from 'rxjs';
+import { Subject, Subscription, interval, switchMap, takeWhile } from 'rxjs';
 import { debounceTime, distinctUntilChanged, tap } from 'rxjs/operators';
 import { EventService } from '../../../core/services/event';
 import { TenantService } from '../../../core/services/tenant';
 import { Participant } from '../../../shared/models/participant';
 import { EventModel } from '../../../shared/models/event';
 import { EventFormModalComponent } from '../event-form-modal/event-form-modal';
+import { QrCodeComponent } from '../../../shared/components/qr-code/qr-code';
+import { WalkInService } from '../../../core/services/walk-in';
+import { WalkInInvite } from '../../../shared/models/walk-in';
 import {
   LABEL_PRINT_CONFIG_STORAGE_KEY,
   LABEL_PRINT_JOB_STORAGE_KEY,
@@ -31,16 +34,18 @@ import {
     NgxMaskDirective,
     QuillModule,
     EventFormModalComponent,
+    QrCodeComponent,
   ],
   templateUrl: './participant-list.html',
   styleUrl: './participant-list.css',
 })
-export class ParticipantListComponent implements OnInit {
+export class ParticipantListComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private eventService = inject(EventService);
   private toastr = inject(ToastrService);
   private fb = inject(FormBuilder);
+  private walkInService = inject(WalkInService);
   tenantService = inject(TenantService);
 
   eventId!: number;
@@ -53,6 +58,15 @@ export class ParticipantListComponent implements OnInit {
 
   showConfirmEntryModal = false;
   participantToConfirm: Participant | null = null;
+  /** O modal de confirmação de entrada também serve ao cadastro na portaria. */
+  isWalkIn = false;
+  /** Na portaria: o operador digita os dados, ou gera um QR para a pessoa digitar. */
+  walkInMode: 'operator' | 'qr' = 'operator';
+  invite: WalkInInvite | null = null;
+  /** No cadastro pelo operador: começa desmarcado (só inscreve, sem check-in). */
+  walkInCheckIn = false;
+  isCreatingInvite = false;
+  private invitePolling?: Subscription;
   isConfirmingEntry = false;
   labelConfig: LabelConfig = loadLabelPrintConfig();
 
@@ -177,6 +191,9 @@ export class ParticipantListComponent implements OnInit {
   }
 
   openConfirmEntryModal(participant: Participant): void {
+    this.isWalkIn = false;
+    this.confirmEntryForm.get('phone')!.setValidators(Validators.required);
+    this.confirmEntryForm.get('phone')!.updateValueAndValidity();
     this.participantToConfirm = participant;
     this.confirmEntryForm.reset({
       name: participant.name,
@@ -192,6 +209,117 @@ export class ParticipantListComponent implements OnInit {
     this.showConfirmEntryModal = true;
   }
 
+  openWalkInModal(): void {
+    this.isWalkIn = true;
+    this.walkInMode = 'operator';
+    this.walkInCheckIn = false;
+    this.stopInvitePolling();
+    this.invite = null;
+    this.participantToConfirm = null;
+    // Na portaria o telefone é opcional: a fila não pode parar por ele.
+    this.confirmEntryForm.get('phone')!.clearValidators();
+    this.confirmEntryForm.reset({
+      name: '',
+      email: '',
+      phone: '',
+      document: '',
+      company: '',
+      position: '',
+      city: '',
+      additional_info: '',
+    });
+    this.labelConfig = loadLabelPrintConfig();
+    this.showConfirmEntryModal = true;
+  }
+
+  selectWalkInMode(mode: 'operator' | 'qr'): void {
+    this.walkInMode = mode;
+    if (mode === 'qr' && !this.invite) {
+      this.generateInvite();
+    }
+  }
+
+  generateInvite(): void {
+    this.stopInvitePolling();
+    this.invite = null;
+    this.isCreatingInvite = true;
+    this.walkInService.createInvite(this.eventId).subscribe({
+      next: (invite) => {
+        this.invite = invite;
+        this.isCreatingInvite = false;
+        this.watchInvite(invite.id);
+      },
+      error: (err) => {
+        this.isCreatingInvite = false;
+        this.toastr.error(err?.error?.message || 'Não foi possível gerar o QR code.', 'Erro');
+      },
+    });
+  }
+
+  /**
+   * Acompanha o convite até a pessoa concluir (ou o link expirar), para o
+   * operador ver na hora que o cadastro entrou e imprimir a etiqueta.
+   */
+  private watchInvite(inviteId: number): void {
+    this.invitePolling = interval(3000)
+      .pipe(
+        switchMap(() => this.walkInService.getInvite(this.eventId, inviteId)),
+        takeWhile((invite) => invite.status === 'valid', true),
+      )
+      .subscribe({
+        next: (invite) => {
+          this.invite = invite;
+          if (invite.status === 'used') {
+            this.toastr.success(`${invite.participant?.name ?? 'Participante'} concluiu o cadastro.`, 'Portaria');
+            this.reload$.next();
+            this.loadEvent();
+          }
+        },
+      });
+  }
+
+  private stopInvitePolling(): void {
+    this.invitePolling?.unsubscribe();
+    this.invitePolling = undefined;
+  }
+
+  get inviteUrl(): string | null {
+    const tenantSlug = this.tenantService.currentTenant()?.slug;
+    if (!this.invite || !tenantSlug) return null;
+    return `${window.location.origin}/e/${tenantSlug}/portaria/${this.invite.token}`;
+  }
+
+  copyInviteUrl(): void {
+    const url = this.inviteUrl;
+    if (!url) return;
+    navigator.clipboard.writeText(url).then(
+      () => this.toastr.success('Link copiado.', 'Sucesso'),
+      () => this.toastr.error('Não foi possível copiar o link.', 'Erro'),
+    );
+  }
+
+  printInviteParticipantLabel(): void {
+    const participant = this.invite?.participant;
+    if (!participant || !this.event) return;
+
+    const job: LabelPrintJob = {
+      eventId: this.eventId,
+      eventTitle: this.event.title,
+      participants: [participant],
+      config: this.labelConfig,
+    };
+    sessionStorage.setItem(LABEL_PRINT_JOB_STORAGE_KEY, JSON.stringify(job));
+    window.open(`/admin/events/${this.eventId}/labels/print`, '_blank');
+  }
+
+  ngOnDestroy(): void {
+    this.stopInvitePolling();
+  }
+
+  isWalkInParticipant(participant: Participant): boolean {
+    return !participant.ticket_id && !!participant.registered_by_user_id;
+  }
+
   saveLabelConfig(): void {
     localStorage.setItem(LABEL_PRINT_CONFIG_STORAGE_KEY, JSON.stringify(this.labelConfig));
   }
@@ -199,42 +327,61 @@ export class ParticipantListComponent implements OnInit {
   closeConfirmEntryModal(): void {
     this.showConfirmEntryModal = false;
     this.participantToConfirm = null;
+    this.isWalkIn = false;
+    this.stopInvitePolling();
+    this.invite = null;
   }
 
   submitConfirmEntry(): void {
-    if (this.confirmEntryForm.invalid || !this.participantToConfirm?.id) {
+    if (this.confirmEntryForm.invalid || (!this.isWalkIn && !this.participantToConfirm?.id)) {
       return;
     }
 
+    const request$ = this.isWalkIn
+      ? this.eventService.registerWalkIn(this.eventId, this.confirmEntryForm.value, this.walkInCheckIn)
+      : this.eventService.confirmParticipantEntry(
+          this.eventId,
+          this.participantToConfirm!.id!,
+          this.confirmEntryForm.value,
+        );
+
     this.isConfirmingEntry = true;
-    this.eventService
-      .confirmParticipantEntry(this.eventId, this.participantToConfirm.id, this.confirmEntryForm.value)
-      .subscribe({
-        next: (res) => {
-          this.toastr.success(res?.message || 'Entrada confirmada!', 'Sucesso');
-          this.isConfirmingEntry = false;
-          this.closeConfirmEntryModal();
-          this.reload$.next();
-          this.loadEvent();
-        },
-        error: (err) => {
-          this.toastr.error(err?.error?.message || 'Erro ao confirmar entrada.', 'Erro');
-          this.isConfirmingEntry = false;
-        },
-      });
+    request$.subscribe({
+      next: (res) => {
+        this.toastr.success(res?.message || 'Entrada confirmada!', 'Sucesso');
+        this.isConfirmingEntry = false;
+        this.closeConfirmEntryModal();
+        this.reload$.next();
+        this.loadEvent();
+      },
+      error: (err) => {
+        const fallback = this.isWalkIn ? 'Erro ao cadastrar participante.' : 'Erro ao confirmar entrada.';
+        this.toastr.error(err?.error?.message || fallback, 'Erro');
+        this.isConfirmingEntry = false;
+      },
+    });
   }
 
   printParticipantLabel(): void {
-    if (!this.participantToConfirm || !this.event) return;
+    if (!this.event) return;
 
     const formValue = this.confirmEntryForm.value;
+    // No cadastro na portaria ainda não há participante salvo: a etiqueta sai
+    // dos dados digitados, o que permite imprimir enquanto a pessoa espera.
+    const base: Participant = this.participantToConfirm ?? {
+      event_id: this.eventId,
+      name: formValue.name,
+      email: formValue.email,
+      document: formValue.document,
+      phone: formValue.phone,
+    };
     const job: LabelPrintJob = {
       eventId: this.eventId,
       eventTitle: this.event.title,
       participants: [
         {
-          ...this.participantToConfirm,
-          name: formValue.name || this.participantToConfirm.name,
+          ...base,
+          name: formValue.name || base.name,
           company: formValue.company,
           position: formValue.position,
           city: formValue.city,

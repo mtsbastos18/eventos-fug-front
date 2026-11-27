@@ -14,6 +14,8 @@ export interface Cart {
   eventId: number;
   eventTitle: string;
   lines: CartLine[];
+  /** Link de acesso com que a pessoa chegou; sobrevive ao desvio de login junto com o carrinho. */
+  accessCode?: string | null;
 }
 
 /**

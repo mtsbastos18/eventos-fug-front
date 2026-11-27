@@ -4,132 +4,130 @@
 <app-event-cover-banner *ngIf="!isLoading && event" [event]="event"
     alt="Banner do evento passado"></app-event-cover-banner>
 
-<div class="min-h-screen bg-gray-50 py-10">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-zinc-50 pb-24">
 
-        <div class="mb-6">
-            <a [routerLink]="['/e', tenantSlug]"
-                class="text-green-600 hover:text-green-900 flex items-center text-sm font-medium transition-colors">
-                &larr; Voltar para Eventos
-            </a>
-        </div>
+    <div *ngIf="isLoading" class="flex justify-center py-24" aria-label="Carregando evento">
+        <div class="spinner"></div>
+    </div>
 
-        <div *ngIf="isLoading" class="flex justify-center my-20">
-            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
-        </div>
+    <div *ngIf="error" class="max-w-2xl mx-auto px-4 pt-10">
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+    </div>
 
-        <div *ngIf="error" class="bg-red-100 text-red-700 p-4 rounded text-center max-w-2xl mx-auto shadow-sm">
-            {{ error }}
-        </div>
+    <ng-container *ngIf="!isLoading && event">
+        <!-- Cabeçalho do evento -->
+        <header class="bg-white border-b border-zinc-200">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-8">
+                <a *ngIf="showAllEventsLink" [routerLink]="['/e', tenantSlug]" class="back-link">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m12 19-7-7 7-7M19 12H5" />
+                    </svg>
+                    Todos os eventos
+                </a>
+                <span class="badge badge-neutral mb-3">Evento realizado</span>
+                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 leading-tight">{{ event.title }}
+                </h1>
+                <p *ngIf="event.subtitle" class="mt-2 text-lg text-zinc-600">{{ event.subtitle }}</p>
 
-
-
-        <div *ngIf="!isLoading && event" class="space-y-10">
-
-            <!-- Informações Gerais e Descrição -->
-            <div class="bg-white rounded-lg shadow-md p-8">
-                <h1 class="text-4xl font-extrabold text-gray-900 mb-2">{{ event.title }}</h1>
-                <h2 *ngIf="event.subtitle" class="text-xl font-medium text-gray-600 mb-6">{{ event.subtitle }}</h2>
-
-                <div class="flex flex-wrap gap-6 text-sm text-gray-500 mb-8 border-b border-gray-100 pb-6">
-                    <div class="flex items-center">
-                        <svg class="w-5 h-5 mr-2 shrink-0 text-gray-400" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
+                <ul class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-zinc-600">
+                    <li class="flex items-center gap-2">
+                        <svg class="w-4 h-4 shrink-0 text-zinc-400" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
-                            </path>
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
-                        {{ event.date | date:'dd/MM/yyyy - EEEE':'UTC' }}
-                    </div>
-                    <div class="flex items-center">
-                        <svg class="w-5 h-5 mr-2 shrink-0 text-gray-400" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
+                        <span class="first-letter:uppercase">{{ event.date | date:"EEEE, dd/MM/yyyy":'UTC' }}</span>
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <svg class="w-4 h-4 shrink-0 text-zinc-400" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                         {{ event.date | date:'HH:mm':'UTC' }}
-                    </div>
-                    <div class="flex items-center">
-                        <svg class="w-5 h-5 mr-2 shrink-0 text-gray-400" fill="none" stroke="currentColor"
-                            viewBox="0 0 24 24">
+                    </li>
+                    <li *ngIf="event.location" class="flex items-center gap-2">
+                        <svg class="w-4 h-4 shrink-0 text-zinc-400" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z">
-                            </path>
+                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                         {{ event.location }}
+                    </li>
+                </ul>
+            </div>
+        </header>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 space-y-8">
+
+            <!-- Como foi -->
+            <section class="card p-6 sm:p-8" aria-labelledby="como-foi">
+                <h2 id="como-foi" class="text-xl font-semibold text-zinc-900 mb-4">Como foi</h2>
+
+                <div class="article-image-text">
+                    <p *ngIf="!postEventData" class="text-zinc-600">Em breve...</p>
+                    <div *ngIf="postEventData" class="prose-event ql-editor !p-0">
+                        <img *ngIf="galleryImages && galleryImages.length > 0" [src]="galleryImages[0]"
+                            alt="Registro do evento" class="article-float-img" />
+
+                        <span [innerHTML]="cleanDescription(postEventData?.description) | safeHtml"></span>
+                        <p *ngIf="tenantSiteUrl" class="mt-4">
+                            Saiba mais em
+                            <a [href]="tenantSiteUrl" target="_blank" rel="noopener noreferrer"
+                                class="link underline underline-offset-2 break-all">{{ tenantSiteUrl }}</a>
+                        </p>
                     </div>
                 </div>
 
-                <div class="w-full mb-8">
-                    <div class="article-image-text">
-                        <h2 *ngIf="!postEventData" class="text-2xl font-bold text-gray-900 mb-4">
-                            {{"Em breve..."}}
-                        </h2>
-                        <div *ngIf="postEventData" class="text-gray-700 leading-relaxed ql-editor p-0">
-                            <img *ngIf="galleryImages && galleryImages.length > 0" [src]="galleryImages[0]"
-                                alt="Registro do evento" class="article-float-img" />
-
-                            <span [innerHTML]="cleanDescription(postEventData?.description) | safeHtml"></span>
-                            <p *ngIf="tenantSiteUrl" class="mt-4">
-                                Saiba mais em
-                                <a [href]="tenantSiteUrl" target="_blank" rel="noopener noreferrer"
-                                    class="font-medium underline break-all" style="color: var(--primary-dark)">{{ tenantSiteUrl }}</a>
-                            </p>
-                        </div>
-                    </div>
-                </div>
                 <ng-container *ngIf="galleryImages && galleryImages.length > 0">
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 pb-4 max-h-96 overflow-y-auto gallery-scroll">
-                        <div *ngFor="let img of galleryImages"
-                            class="rounded-lg overflow-hidden shadow border border-gray-100 cursor-pointer"
-                            (click)="openImageModal(img)">
+                    <h3 class="mt-8 mb-4 text-base font-semibold text-zinc-900">Fotos</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pb-2 max-h-96 overflow-y-auto gallery-scroll">
+                        <button *ngFor="let img of galleryImages" type="button"
+                            class="rounded-xl overflow-hidden border border-zinc-200 cursor-zoom-in"
+                            (click)="openImageModal(img)" aria-label="Ampliar foto">
                             <img [src]="img" alt="Registro do evento"
                                 class="w-full h-40 md:h-48 object-cover hover:scale-105 transition-transform duration-500">
-                        </div>
+                        </button>
                     </div>
-                    <!-- Modal de Imagem Ampliada -->
-                    <div *ngIf="showImageModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
-                        <div class="relative max-w-3xl w-full mx-4">
-                            <button (click)="closeImageModal()"
-                                class="absolute top-2 right-2 text-white text-3xl font-bold z-10">&times;</button>
+                    <!-- Imagem ampliada -->
+                    <div *ngIf="showImageModal" class="modal-backdrop !bg-zinc-950/80" (click)="closeImageModal()">
+                        <div class="relative max-w-4xl w-full" (click)="$event.stopPropagation()">
+                            <button type="button" (click)="closeImageModal()" aria-label="Fechar"
+                                class="absolute -top-12 right-0 btn btn-icon text-white hover:bg-white/10">
+                                <svg class="!h-6 !w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                    aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M18 6 6 18M6 6l12 12" />
+                                </svg>
+                            </button>
                             <img [src]="modalImageUrl" alt="Imagem ampliada"
-                                class="w-full max-h-[80vh] rounded-lg shadow-2xl object-contain bg-white">
+                                class="w-full max-h-[80vh] rounded-xl shadow-2xl object-contain bg-zinc-900">
                         </div>
                     </div>
                 </ng-container>
-            </div>
+            </section>
 
-            <!-- Vídeo Integrado -->
-            <div *ngIf="videoUrl != null || youtubeVideoUrl != null" class="bg-white rounded-lg shadow-md p-8">
-                <h3 class="text-2xl font-bold text-gray-900 mb-6">Assista aos melhores momentos</h3>
+            <!-- Vídeo -->
+            <section *ngIf="videoUrl != null || youtubeVideoUrl != null" class="card p-6 sm:p-8"
+                aria-labelledby="video-evento">
+                <h2 id="video-evento" class="text-xl font-semibold text-zinc-900 mb-5">Assista aos melhores momentos
+                </h2>
 
-                <div *ngIf="videoUrl != null" class="w-full rounded-lg overflow-hidden bg-white shadow-inner mb-6">
+                <div *ngIf="videoUrl != null" class="w-full rounded-xl overflow-hidden bg-zinc-900 mb-6">
                     <video [src]="videoUrl" class="w-full" controls></video>
                 </div>
 
-                <div *ngIf="youtubeVideoUrl != null" class="w-full rounded-lg overflow-hidden bg-white shadow-inner"
+                <div *ngIf="youtubeVideoUrl != null" class="w-full rounded-xl overflow-hidden bg-zinc-900"
                     style="aspect-ratio: 16/9;">
                     <iframe [src]="youtubeVideoUrl" width="100%" height="100%" frameborder="0"
+                        title="Vídeo do evento"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowfullscreen></iframe>
                 </div>
-            </div>
-
-            <!-- Carrossel de Fotos -->
-            <!-- <div *ngIf="galleryImages && galleryImages.length > 0" class="bg-white rounded-lg shadow-md p-8">
-                <h3 class="text-2xl font-bold text-gray-900 mb-6">Galeria de Fotos</h3>
-
-                <div class="flex overflow-x-auto gap-4 pb-4 snap-x snap-mandatory hide-scrollbar">
-                    <div *ngFor="let img of galleryImages"
-                        class="snap-center shrink-0 w-72 md:w-96 rounded-lg overflow-hidden shadow border border-gray-100 cursor-pointer">
-                        <img [src]="img" alt="Registro do evento"
-                            class="w-full h-56 md:h-64 object-cover hover:scale-105 transition-transform duration-500">
-                    </div>
-                </div>
-            </div> -->
+            </section>
 
         </div>
-    </div>
+    </ng-container>
 </div>

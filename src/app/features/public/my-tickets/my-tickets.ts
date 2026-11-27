@@ -1,19 +1,18 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { CustomerAuthService } from '../../../core/services/customer-auth';
 import { TicketService } from '../../../core/services/ticket';
-import { MyTicket } from '../../../shared/models/ticket';
+import { MyOrder, MyTicket } from '../../../shared/models/ticket';
 import { NavbarComponent } from '../../../shared/components/navbar/navbar';
 import { QrCodeComponent } from '../../../shared/components/qr-code/qr-code';
 
 /**
  * Ingressos da conta (SDD-venda-ingressos §8.1, decisão D2).
  *
- * A conta é da plataforma: a lista cruza clientes de propósito. Quem comprou em
- * dois organizadores diferentes vê tudo num lugar só — e por isso os ingressos
- * aparecem agrupados por organizador, senão a lista vira uma sopa sem contexto.
+ * A conta é da plataforma, mas a lista mostra só os ingressos do cliente da URL
+ * — o backend filtra pelo tenant do path.
  */
 @Component({
   selector: 'app-my-tickets',
@@ -30,21 +29,10 @@ export class MyTicketsComponent implements OnInit {
   tenantSlug = '';
   isLoading = signal(true);
   all = signal<MyTicket[]>([]);
+  pendingOrders = signal<MyOrder[]>([]);
   needsVerification = this.customerAuth.needsEmailVerification;
   customer = this.customerAuth.currentCustomer;
 
-  readonly byTenant = computed(() => {
-    const groups = new Map<string, { name: string; tickets: MyTicket[] }>();
-
-    for (const ticket of this.all()) {
-      const key = ticket.tenant?.slug ?? 'sem-organizador';
-      const group = groups.get(key) ?? { name: ticket.tenant?.name ?? 'Organizador', tickets: [] };
-      group.tickets.push(ticket);
-      groups.set(key, group);
-    }
-
-    return [...groups.values()];
-  });
 
   ngOnInit(): void {
     this.tenantSlug = this.route.parent?.snapshot.paramMap.get('tenantSlug') ?? '';
@@ -56,6 +44,24 @@ export class MyTicketsComponent implements OnInit {
       },
       error: () => this.isLoading.set(false),
     });
+
+    // Pedido pago só vira ingresso depois de confirmado. Sem esta lista, quem
+    // fechou o Mercado Pago sem pagar perdia o caminho de volta para a cobrança
+    // — a tela do pedido só era alcançável pelo link do próprio checkout.
+    this.tickets.myOrders(this.tenantSlug).subscribe({
+      next: (res) => this.pendingOrders.set(res.data.filter((order) => this.isPayable(order))),
+    });
+  }
+
+  /** O backend expira a reserva a cada poucos minutos; aqui não esperamos por ele. */
+  private isPayable(order: MyOrder): boolean {
+    return order.status === 'pending'
+      && (!order.expires_at || new Date(order.expires_at).getTime() > Date.now());
+  }
+
+  minutesLeft(order: MyOrder): number | null {
+    if (!order.expires_at) return null;
+    return Math.max(1, Math.ceil((new Date(order.expires_at).getTime() - Date.now()) / 60000));
   }
 
   resendVerification(): void {

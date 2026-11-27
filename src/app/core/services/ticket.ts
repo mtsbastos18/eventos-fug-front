@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { MyTicket, Order, OrderItemInput, TicketShowcase } from '../../shared/models/ticket';
+import { MyOrder, MyTicket, Order, OrderItemInput, TicketShowcase } from '../../shared/models/ticket';
 
 /** Vitrine e compra de ingressos, do lado do participante (SDD-venda-ingressos §7.3). */
 @Injectable({ providedIn: 'root' })
@@ -14,9 +14,10 @@ export class TicketService {
   }
 
   /** Pública: quem ainda não tem conta precisa ver preço antes de decidir. */
-  showcase(tenantSlug: string, eventIdentifier: string | number): Observable<TicketShowcase> {
+  showcase(tenantSlug: string, eventIdentifier: string | number, accessCode?: string | null): Observable<TicketShowcase> {
     return this.http.get<TicketShowcase>(
       `${this.publicBase(tenantSlug)}/events/${eventIdentifier}/tickets`,
+      { params: accessCode ? { acesso: accessCode } : {} },
     );
   }
 
@@ -24,10 +25,13 @@ export class TicketService {
     tenantSlug: string,
     eventId: number,
     items: OrderItemInput[],
+    accessCode?: string | null,
   ): Observable<Order> {
     return this.http.post<Order>(`${this.publicBase(tenantSlug)}/orders`, {
       event_id: eventId,
       items,
+      // Destrava o ingresso restrito (SDD-codigos-acesso-ingresso §7.4).
+      ...(accessCode ? { access_code: accessCode } : {}),
     });
   }
 
@@ -44,7 +48,7 @@ export class TicketService {
     return this.http.get<MyTicket[]>(`${this.publicBase(tenantSlug)}/my/tickets`);
   }
 
-  myOrders(tenantSlug: string): Observable<{ data: Order[] }> {
-    return this.http.get<{ data: Order[] }>(`${this.publicBase(tenantSlug)}/my/orders`);
+  myOrders(tenantSlug: string): Observable<{ data: MyOrder[] }> {
+    return this.http.get<{ data: MyOrder[] }>(`${this.publicBase(tenantSlug)}/my/orders`);
   }
 }
