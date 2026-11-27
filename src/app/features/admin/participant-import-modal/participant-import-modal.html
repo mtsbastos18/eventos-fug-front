@@ -1,0 +1,156 @@
+<div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal-panel" [class.max-w-lg]="step() !== 'preview'" [class.max-w-3xl]="step() === 'preview'">
+        <div class="modal-header">
+            <div class="min-w-0">
+                <h3 id="import-title" class="modal-title">Importar participantes</h3>
+                <p class="text-sm text-zinc-600">
+                    {{ step() === 'file' ? 'Passo 1 de 2 · Planilha' : step() === 'preview' ? 'Passo 2 de 2 · Conferir' :
+                    'Concluído' }}
+                </p>
+            </div>
+            <button type="button" (click)="close()" [disabled]="busy()" class="btn btn-ghost btn-icon"
+                aria-label="Fechar">
+                <svg class="!h-5 !w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Passo 1: modelo + arquivo -->
+        <ng-container *ngIf="step() === 'file'">
+            <div class="modal-body space-y-5">
+                <div class="rounded-lg border border-zinc-200 p-4">
+                    <p class="text-sm font-medium text-zinc-900">1. Baixe a planilha modelo</p>
+                    <p class="mt-1 text-sm text-zinc-600">
+                        Preencha uma pessoa por linha. Nome, e-mail e CPF são obrigatórios. Até 2.000 participantes por
+                        arquivo.
+                    </p>
+                    <button type="button" (click)="downloadTemplate()" [disabled]="downloading()"
+                        class="btn btn-secondary btn-sm mt-3">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
+                        </svg>
+                        {{ downloading() ? 'Baixando...' : 'Baixar planilha modelo' }}
+                    </button>
+                </div>
+
+                <div class="rounded-lg border border-zinc-200 p-4">
+                    <label for="import-file" class="text-sm font-medium text-zinc-900">2. Envie a planilha
+                        preenchida</label>
+                    <p class="mt-1 text-sm text-zinc-600">Formatos .xlsx, .xls ou .csv, até 2 MB.</p>
+                    <input id="import-file" type="file" accept=".xlsx,.xls,.csv" (change)="onFileSelected($event)"
+                        class="form-input mt-3 !h-auto py-2" [attr.aria-invalid]="!!fileError()"
+                        aria-describedby="import-file-error">
+                    <p *ngIf="fileError()" id="import-file-error" class="form-error mt-2">{{ fileError() }}</p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" (click)="close()" [disabled]="busy()" class="btn btn-ghost">Cancelar</button>
+                <button type="button" (click)="analyze()" [disabled]="!file() || busy()" class="btn btn-primary">
+                    {{ busy() ? 'Analisando...' : 'Analisar planilha' }}
+                </button>
+            </div>
+        </ng-container>
+
+        <!-- Passo 2: prévia -->
+        <ng-container *ngIf="step() === 'preview' && report() as r">
+            <div class="modal-body space-y-5">
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <div class="rounded-lg border border-zinc-200 p-3">
+                        <p class="stat-label">Serão importados</p>
+                        <p class="stat-value text-green-700 tabular-nums">{{ r.summary.valid }}</p>
+                    </div>
+                    <div class="rounded-lg border border-zinc-200 p-3">
+                        <p class="stat-label">Já inscritos</p>
+                        <p class="stat-value tabular-nums">{{ r.summary.duplicate }}</p>
+                    </div>
+                    <div class="rounded-lg border border-zinc-200 p-3">
+                        <p class="stat-label">Com erro</p>
+                        <p class="stat-value tabular-nums" [class.text-red-700]="r.summary.error > 0">{{
+                            r.summary.error }}</p>
+                    </div>
+                    <div class="rounded-lg border border-zinc-200 p-3">
+                        <p class="stat-label">Vagas restantes</p>
+                        <p class="stat-value tabular-nums">{{ r.summary.remaining_capacity ?? '∞' }}</p>
+                    </div>
+                </div>
+
+                <div *ngIf="problemRows().length; else allGood">
+                    <p class="mb-2 text-sm text-zinc-700">
+                        Estas linhas <strong>não serão importadas</strong>. Corrija na planilha e envie de novo, ou
+                        importe só as válidas agora.
+                    </p>
+                    <div class="max-h-72 overflow-auto rounded-lg border border-zinc-200">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="w-16">Linha</th>
+                                    <th>Nome</th>
+                                    <th>CPF</th>
+                                    <th>Motivo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let row of problemRows()">
+                                    <td class="tabular-nums">{{ row.row }}</td>
+                                    <td>{{ row.data.name || '—' }}</td>
+                                    <td class="tabular-nums whitespace-nowrap">{{ formatCpf(row.data.document) }}</td>
+                                    <td>
+                                        <span class="badge mb-1"
+                                            [ngClass]="row.status === 'duplicate' ? 'badge-neutral' : 'badge-danger'">
+                                            {{ row.status === 'duplicate' ? 'Já inscrito' : 'Erro' }}
+                                        </span>
+                                        <ul class="text-xs text-zinc-600">
+                                            <li *ngFor="let e of row.errors">{{ e }}</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <ng-template #allGood>
+                    <div class="alert alert-success">Todas as {{ r.summary.total }} linhas estão prontas para
+                        importar.</div>
+                </ng-template>
+
+                <label *ngIf="r.summary.valid > 0" class="flex items-start gap-2 text-sm text-zinc-700">
+                    <input type="checkbox" [(ngModel)]="sendEmail" class="form-check mt-0.5">
+                    <span>
+                        Enviar e-mail com o QR Code de entrada para os importados
+                        <span class="block text-xs text-zinc-500">Os e-mails saem em segundo plano, aos poucos.</span>
+                    </span>
+                </label>
+            </div>
+
+            <div class="modal-footer !justify-between">
+                <button type="button" (click)="backToFile()" [disabled]="busy()" class="btn btn-ghost">Trocar
+                    arquivo</button>
+                <button type="button" (click)="confirm()" [disabled]="busy() || r.summary.valid === 0"
+                    class="btn btn-primary">
+                    {{ busy() ? 'Importando...' : r.summary.valid === 0 ? 'Nada para importar' :
+                    'Importar ' + r.summary.valid + (r.summary.valid === 1 ? ' participante' : ' participantes') }}
+                </button>
+            </div>
+        </ng-container>
+
+        <!-- Resultado -->
+        <ng-container *ngIf="step() === 'done' && report() as r">
+            <div class="modal-body space-y-3">
+                <div class="alert alert-success">{{ r.message }}</div>
+                <p *ngIf="r.summary.duplicate + r.summary.error > 0" class="text-sm text-zinc-600">
+                    {{ r.summary.duplicate + r.summary.error }} linha(s) ficaram de fora
+                    ({{ r.summary.duplicate }} já inscrita(s), {{ r.summary.error }} com erro).
+                </p>
+                <p *ngIf="sendEmail && (r.imported ?? 0) > 0" class="text-sm text-zinc-600">
+                    Os e-mails com o QR Code estão sendo enviados em segundo plano.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" (click)="close()" class="btn btn-primary">Fechar</button>
+            </div>
+        </ng-container>
+    </div>
+</div>

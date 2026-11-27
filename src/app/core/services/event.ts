@@ -4,6 +4,7 @@ import { environment } from '../../../environments/environment';
 import { EventModel } from '../../shared/models/event';
 import { Participant } from '../../shared/models/participant';
 import { PaginatedResponse } from '../../shared/models/pagination';
+import { ParticipantImportReport } from '../../shared/models/participant-import';
 import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { TenantService } from './tenant';
 
@@ -162,6 +163,33 @@ export class EventService {
     return this.http.get(`${this.apiUrl}/admin/events/${eventId}/participants/export`, {
       responseType: 'blob',
     });
+  }
+
+  downloadParticipantImportTemplate(eventId: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/admin/events/${eventId}/participants/import-template`, {
+      responseType: 'blob',
+    });
+  }
+
+  /** Analisa a planilha sem gravar nada. */
+  previewParticipantImport(eventId: number, file: File): Observable<ParticipantImportReport> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<ParticipantImportReport>(
+      `${this.apiUrl}/admin/events/${eventId}/participants/import/preview`,
+      body,
+    );
+  }
+
+  /** Reenvia a mesma planilha; o servidor reanalisa e grava as linhas válidas. */
+  importParticipants(eventId: number, file: File, sendEmail: boolean): Observable<ParticipantImportReport> {
+    const body = new FormData();
+    body.append('file', file);
+    body.append('send_email', sendEmail ? '1' : '0');
+    return this.http.post<ParticipantImportReport>(
+      `${this.apiUrl}/admin/events/${eventId}/participants/import`,
+      body,
+    );
   }
 
   /** Admin, dentro do tenant já resolvido pelo JWT — sem prefixo de slug. */

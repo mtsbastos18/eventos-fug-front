@@ -12,6 +12,7 @@ import { TenantService } from '../../../core/services/tenant';
 import { Participant } from '../../../shared/models/participant';
 import { EventModel } from '../../../shared/models/event';
 import { EventFormModalComponent } from '../event-form-modal/event-form-modal';
+import { ParticipantImportModalComponent } from '../participant-import-modal/participant-import-modal';
 import { QrCodeComponent } from '../../../shared/components/qr-code/qr-code';
 import { WalkInService } from '../../../core/services/walk-in';
 import { WalkInInvite } from '../../../shared/models/walk-in';
@@ -34,6 +35,7 @@ import {
     NgxMaskDirective,
     QuillModule,
     EventFormModalComponent,
+    ParticipantImportModalComponent,
     QrCodeComponent,
   ],
   templateUrl: './participant-list.html',
@@ -391,6 +393,15 @@ export class ParticipantListComponent implements OnInit, OnDestroy {
     };
     sessionStorage.setItem(LABEL_PRINT_JOB_STORAGE_KEY, JSON.stringify(job));
     window.open(`/admin/events/${this.eventId}/labels/print`, '_blank');
+  }
+
+  showImportModal = false;
+
+  onParticipantsImported(count: number): void {
+    if (count > 0) {
+      this.reload$.next();
+      this.loadEvent();
+    }
   }
 
   exportParticipants(): void {
