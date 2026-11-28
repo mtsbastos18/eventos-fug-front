@@ -39,9 +39,7 @@ export class CustomerAuthService {
    * mais recalculava: depois do login o guard continuava vendo `false` e
    * devolvia o usuário para a tela de entrar, no meio da compra.
    */
-  private readonly token = signal<string | null>(
-    localStorage.getItem(CustomerAuthService.TOKEN_KEY),
-  );
+  private readonly token = signal<string | null>(CustomerAuthService.readStoredToken());
 
   readonly currentCustomer = signal<Customer | null>(this.readCached());
   readonly isAuthenticated = computed(() => !!this.token());
@@ -125,6 +123,28 @@ export class CustomerAuthService {
   }
 
   /**
+   * Confere se a sessão do participante ainda serve para chamar a API, e a
+   * encerra localmente se não servir.
+   *
+   * `isAuthenticated` só sabe que EXISTE um token. Isso deixava passar um token
+   * vencido (o JWT dura `JWT_TTL`, e o front não renova) até o checkout, onde
+   * o pedido voltava 401 com o "Unauthenticated." cru do Laravel. Quem estava
+   * com o painel admin aberto no mesmo navegador achava que já estava logado.
+   * Barrar aqui manda a pessoa para a tela de entrar ANTES de ela preencher
+   * os dados dos ingressos.
+   */
+  ensureValidSession(): boolean {
+    const token = this.token();
+    if (token && CustomerAuthService.isUsableToken(token)) {
+      return true;
+    }
+    if (token) {
+      this.clearSession();
+    }
+    return false;
+  }
+
+  /**
    * Guarda para onde voltar depois do login.
    *
    * Sem isto, quem clica em "comprar" sem estar logado perde a seleção de
@@ -139,6 +159,40 @@ export class CustomerAuthService {
     const intent = localStorage.getItem(CustomerAuthService.INTENT_KEY);
     localStorage.removeItem(CustomerAuthService.INTENT_KEY);
     return intent;
+  }
+
+  /** Token guardado, descartando na largada um que já não serve. */
+  private static readStoredToken(): string | null {
+    const token = localStorage.getItem(CustomerAuthService.TOKEN_KEY);
+    if (token && !CustomerAuthService.isUsableToken(token)) {
+      localStorage.removeItem(CustomerAuthService.TOKEN_KEY);
+      localStorage.removeItem(CustomerAuthService.CUSTOMER_KEY);
+      return null;
+    }
+    return token;
+  }
+
+  /**
+   * Token de participante e ainda dentro da validade (com folga, para não
+   * vencer no meio da requisição).
+   *
+   * Só lê o payload: a assinatura quem confere é o backend. O objetivo aqui
+   * é evitar uma ida à API fadada ao 401, não decidir sozinho quem entra.
+   * O `typ` recusa um token de admin parado na chave errada.
+   */
+  private static isUsableToken(token: string): boolean {
+    try {
+      const part = token.split('.')[1];
+      if (!part) return false;
+      const json = atob(part.replace(/-/g, '+').replace(/_/g, '/'));
+      const payload = JSON.parse(json) as { exp?: number; typ?: string };
+
+      if (payload.typ && payload.typ !== 'customer') return false;
+      if (typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now() + 30_000) return false;
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private store(res: CustomerAuthResponse): void {

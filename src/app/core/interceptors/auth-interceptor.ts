@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../services/auth';
 import { CustomerAuthService } from '../services/customer-auth';
 import { TenantService } from '../services/tenant';
@@ -38,6 +39,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const customerAuth = inject(CustomerAuthService);
   const tenantService = inject(TenantService);
   const router = inject(Router);
+  const toastr = inject(ToastrService);
 
   const forCustomer = isCustomerRequest(req);
   const token = forCustomer ? customerAuth.getToken() : authService.getToken();
@@ -70,6 +72,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           // não `logout`: este faz um POST que voltaria 401 e cairia aqui de
           // novo, em loop.
           customerAuth.clearSession();
+          sendCustomerToLogin(router, customerAuth, toastr);
         } else {
           authService.logout();
           router.navigate(['/login']);
@@ -79,3 +82,28 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     }),
   );
 };
+
+/**
+ * Sessão do participante recusada no meio do site de um cliente: leva para a
+ * tela de entrar desse cliente e volta para onde a pessoa estava.
+ *
+ * Sem isto ela ficava parada no checkout vendo o "Unauthenticated." cru do
+ * Laravel. O carrinho sobrevive (fica no localStorage), então basta voltar.
+ */
+function sendCustomerToLogin(
+  router: Router,
+  customerAuth: CustomerAuthService,
+  toastr: ToastrService,
+): void {
+  const url = router.url;
+  const match = url.match(/^\/e\/([^/?#]+)/);
+
+  // Fora do site de um cliente, ou já na tela de entrar: não há para onde mandar.
+  if (!match || /^\/e\/[^/?#]+\/(entrar|criar-conta)/.test(url)) {
+    return;
+  }
+
+  customerAuth.rememberIntent(url);
+  toastr.info('Sua sessão expirou. Entre novamente para continuar.');
+  router.navigate(['/e', match[1], 'entrar']);
+}

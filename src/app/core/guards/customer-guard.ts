@@ -12,7 +12,7 @@ export const customerGuard: CanActivateFn = (route, state) => {
   const customerAuth = inject(CustomerAuthService);
   const router = inject(Router);
 
-  if (customerAuth.isAuthenticated()) {
+  if (customerAuth.ensureValidSession()) {
     return true;
   }
 

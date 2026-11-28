@@ -72,7 +72,7 @@ export class CustomerAuthComponent implements OnInit {
       .subscribe((value) => this.codeValue.set(value ?? ''));
 
     // Já logado e caiu aqui: manda para onde ele queria ir.
-    if (this.auth.isAuthenticated()) {
+    if (this.auth.ensureValidSession()) {
       this.goAfterAuth();
     }
   }

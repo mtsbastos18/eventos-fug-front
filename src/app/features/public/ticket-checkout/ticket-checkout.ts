@@ -144,6 +144,12 @@ export class TicketCheckoutComponent implements OnInit {
       error: (err) => {
         this.isSubmitting.set(false);
 
+        // Sessão recusada: o interceptor já leva para a tela de entrar com uma
+        // mensagem própria. Repetir aqui mostraria o "Unauthenticated." cru.
+        if (err?.status === 401) {
+          return;
+        }
+
         // O servidor devolve mensagens específicas e úteis — lote esgotado,
         // CPF já inscrito, limite por pedido. Vale mais que um texto genérico.
         const message =

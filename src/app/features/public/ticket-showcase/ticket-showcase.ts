@@ -130,7 +130,7 @@ export class TicketShowcaseComponent implements OnInit {
 
     const checkoutUrl = `/e/${this.tenantSlug()}/checkout`;
 
-    if (!this.customerAuth.isAuthenticated()) {
+    if (!this.customerAuth.ensureValidSession()) {
       this.customerAuth.rememberIntent(checkoutUrl);
       this.toastr.info('Entre ou crie sua conta para concluir a compra.');
       this.router.navigate(['/e', this.tenantSlug(), 'entrar']);

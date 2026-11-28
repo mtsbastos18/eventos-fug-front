@@ -107,3 +107,37 @@ describe('CustomerAuthService', () => {
     expect(localStorage.getItem('token')).toBeNull();
   });
 });
+
+describe('CustomerAuthService.ensureValidSession', () => {
+  const b64 = (o: object) => btoa(JSON.stringify(o)).replace(/=+$/, '');
+  const jwt = (payload: object) => `${b64({ alg: 'HS256' })}.${b64(payload)}.sig`;
+  const now = () => Math.floor(Date.now() / 1000);
+
+  function serviceWith(token: string): CustomerAuthService {
+    localStorage.clear();
+    localStorage.setItem(CustomerAuthService.TOKEN_KEY, token);
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    return TestBed.inject(CustomerAuthService);
+  }
+
+  afterEach(() => localStorage.clear());
+
+  it('aceita token de participante dentro da validade', () => {
+    expect(serviceWith(jwt({ typ: 'customer', exp: now() + 3600 })).ensureValidSession()).toBe(true);
+  });
+
+  it('descarta token vencido, que só voltaria 401 no checkout', () => {
+    const service = serviceWith(jwt({ typ: 'customer', exp: now() - 10 }));
+    expect(service.ensureValidSession()).toBe(false);
+    expect(localStorage.getItem(CustomerAuthService.TOKEN_KEY)).toBeNull();
+  });
+
+  it('descarta token de admin parado na chave do participante', () => {
+    expect(serviceWith(jwt({ typ: 'admin', exp: now() + 3600 })).ensureValidSession()).toBe(false);
+  });
+
+  it('descarta lixo que não é JWT', () => {
+    expect(serviceWith('nao-e-jwt').ensureValidSession()).toBe(false);
+  });
+});
