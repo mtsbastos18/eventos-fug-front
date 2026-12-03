@@ -15,6 +15,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ZXingScannerModule } from '@zxing/ngx-scanner';
 import { BarcodeFormat } from '@zxing/library';
 import { EventService } from '../../../core/services/event';
+import { downloadTotemLauncher } from '../totem/totem-launcher';
 import { EventModel } from '../../../shared/models/event';
 import { NavbarComponent } from '../../../shared/components/navbar/navbar';
 import { ParticipantLabelComponent } from '../../../shared/components/participant-label/participant-label';
@@ -122,6 +123,16 @@ export class CheckinComponent implements OnInit, AfterViewInit, OnDestroy {
     document.removeEventListener('click', this.onDocumentClick);
     document.body.classList.remove(PRINTING_BODY_CLASS);
     this.printAreaRef?.nativeElement.remove();
+  }
+
+  /** Baixa o .bat que abre o totem deste evento com impressão direta (sem janela do Windows). */
+  downloadTotemLauncher(): void {
+    downloadTotemLauncher(this.eventId, this.event?.title ?? '');
+    this.toastr.info(
+      'Copie o arquivo para o totem (Windows) e abra com dois cliques. A impressora da etiqueta precisa ser a padrão do Windows.',
+      'Atalho do totem baixado',
+      { timeOut: 9000 },
+    );
   }
 
   onCamerasFound(devices: MediaDeviceInfo[]): void {

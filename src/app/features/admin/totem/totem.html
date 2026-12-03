@@ -1,0 +1,228 @@
+<div class="totem" [class.totem--scanner]="inputMode === 'scanner'">
+
+  <!-- Cabeçalho: marca do cliente, evento e estado -->
+  <header class="totem-header">
+    <div class="totem-brand" (pointerdown)="holdStart()" (pointerup)="holdEnd()" (pointerleave)="holdEnd()"
+      (pointercancel)="holdEnd()">
+      <img *ngIf="tenant()?.logo_url as logo" [src]="logo" [alt]="tenant()?.name" class="totem-logo" draggable="false" />
+      <span *ngIf="!tenant()?.logo_url" class="totem-logo-fallback">{{ (tenant()?.name || 'E').charAt(0) }}</span>
+    </div>
+
+    <div class="totem-event">
+      <h1>{{ event?.title || 'Credenciamento' }}</h1>
+      <p *ngIf="event">
+        <span *ngIf="event.date">{{ event.date | date: "d 'de' MMMM" : 'UTC' }}</span>
+        <span *ngIf="event.date && event.location"> · </span>
+        <span *ngIf="event.location">{{ event.location }}</span>
+      </p>
+    </div>
+
+    <div class="totem-status">
+      <span class="totem-pill"><span class="totem-dot"></span> Credenciamento aberto</span>
+    </div>
+  </header>
+
+  <main class="totem-main">
+
+    <!-- INÍCIO (operador) -->
+    <section *ngIf="state === 'start'" class="totem-center">
+      <div class="totem-panel totem-result">
+        <div class="totem-icon totem-icon--brand">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+          </svg>
+        </div>
+        <h2>Modo totem</h2>
+        <p>Toque para iniciar. A tela fica cheia e pronta para os participantes.</p>
+        <p class="totem-small">Para sair ou ajustar a câmera, segure o logo por 3 segundos.</p>
+        <button type="button" class="totem-btn totem-mt" (click)="start()">Iniciar totem</button>
+      </div>
+    </section>
+
+    <!-- QR + CPF -->
+    <section *ngIf="state === 'home' || state === 'busy'" class="totem-home">
+      <div class="totem-panel totem-qr">
+        <h2><span class="totem-step">1</span> Aproxime o QR Code do seu ingresso</h2>
+
+        <div class="totem-camera" [class.totem-camera--mirror]="mirrorPreview">
+          <ng-container *ngIf="inputMode === 'camera'">
+            <zxing-scanner *ngIf="hasCamera" [formats]="allowedFormats" [enable]="cameraEnabled"
+              [device]="currentDevice" previewFitMode="cover" (camerasFound)="onCamerasFound($event)"
+              (camerasNotFound)="onCamerasNotFound()" (permissionResponse)="onPermissionResponse($event)"
+              (scanSuccess)="onScan($event)"></zxing-scanner>
+            <div *ngIf="!hasCamera" class="totem-camera-msg">Câmera indisponível — use o CPF ao lado.</div>
+          </ng-container>
+
+          <div *ngIf="inputMode === 'scanner'" class="totem-camera-msg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8" />
+            </svg>
+            Aproxime o QR Code do leitor
+          </div>
+
+          <div class="totem-frame" aria-hidden="true"><i></i><i></i><i></i><i></i>
+            <span class="totem-laser"></span>
+          </div>
+        </div>
+
+        <p class="totem-hint">Abra o e-mail do ingresso ou <b>Meus ingressos</b><br />e mostre o QR Code.</p>
+      </div>
+
+      <div class="totem-or">ou</div>
+
+      <div class="totem-panel totem-cpf">
+        <h2><span class="totem-step">2</span> Digite seu CPF</h2>
+
+        <div class="totem-cpf-field" [class.totem-cpf-field--error]="cpfInvalid" aria-live="polite">
+          <span class="totem-cpf-label">CPF</span>
+          <span class="totem-cpf-value">
+            <ng-container *ngIf="cpf; else placeholder">{{ cpfDisplay }}</ng-container>
+            <ng-template #placeholder><span class="totem-cpf-ph">000.000.000-00</span></ng-template>
+          </span>
+          <span *ngIf="cpfInvalid" class="totem-cpf-error">CPF inválido — confira os números</span>
+        </div>
+
+        <div class="totem-keypad">
+          <button *ngFor="let key of keypad" type="button" class="totem-key"
+            [class.totem-key--fn]="key === 'clear' || key === 'back'" (click)="press(key)"
+            [attr.aria-label]="key === 'clear' ? 'Limpar' : key === 'back' ? 'Apagar' : key">
+            <ng-container [ngSwitch]="key">
+              <span *ngSwitchCase="'clear'">Limpar</span>
+              <span *ngSwitchCase="'back'">⌫ Apagar</span>
+              <span *ngSwitchDefault>{{ key }}</span>
+            </ng-container>
+          </button>
+        </div>
+
+        <button type="button" class="totem-btn" [disabled]="!cpfComplete || cpfInvalid || state === 'busy'"
+          (click)="searchCpf()">
+          {{ state === 'busy' ? 'Buscando…' : 'BUSCAR E IMPRIMIR' }}
+        </button>
+      </div>
+
+      <div *ngIf="state === 'busy'" class="totem-busy" aria-live="polite">
+        <span class="totem-spinner"></span>
+        Um momento…
+      </div>
+    </section>
+
+    <!-- É VOCÊ? -->
+    <section *ngIf="state === 'confirm'" class="totem-center">
+      <div class="totem-panel totem-result">
+        <div class="totem-icon totem-icon--brand">?</div>
+        <h2>É você?</h2>
+        <p>Confira antes de imprimir a sua credencial.</p>
+        <div class="totem-who">
+          <div class="totem-avatar">{{ initial(candidate) }}</div>
+          <div>
+            <strong>{{ maskedName(candidate) }}</strong>
+            <span>{{ candidate?.company ? candidate?.company + ' · ' : '' }}CPF {{ maskedCpf(candidate) }}</span>
+          </div>
+        </div>
+        <div class="totem-btn-row">
+          <button type="button" class="totem-btn totem-btn--ghost" (click)="rejectCandidate()">Não sou eu</button>
+          <button type="button" class="totem-btn" (click)="confirmCandidate()">Sim, imprimir</button>
+        </div>
+        <p class="totem-countdown">Voltando ao início em {{ countdown }} s</p>
+      </div>
+    </section>
+
+    <!-- BEM-VINDO -->
+    <section *ngIf="state === 'done'" class="totem-center">
+      <div class="totem-panel totem-result">
+        <div class="totem-icon totem-icon--ok">✓</div>
+        <h2>Bem-vindo(a), {{ firstName(result) || 'participante' }}!</h2>
+        <p>Sua entrada foi confirmada.<br />Retire sua credencial na impressora ao lado.</p>
+        <button type="button" class="totem-btn totem-btn--ghost totem-mt" (click)="goHome()">Concluir</button>
+        <p class="totem-countdown">Próximo participante em {{ countdown }} s</p>
+      </div>
+    </section>
+
+    <!-- JÁ RETIRADA -->
+    <section *ngIf="state === 'already'" class="totem-center">
+      <div class="totem-panel totem-result">
+        <div class="totem-icon totem-icon--warn">!</div>
+        <h2>Credencial já retirada</h2>
+        <p>
+          A entrada<span *ngIf="result"> de <b>{{ maskedName(result) }}</b></span> já foi registrada<span
+            *ngIf="checkedInAt"> às {{ checkedInAt | date: 'HH:mm' }}</span>.<br />
+          Precisa de outra via? Procure o balcão de atendimento.
+        </p>
+        <button type="button" class="totem-btn totem-mt" (click)="goHome()">Entendi</button>
+        <p class="totem-countdown">Voltando ao início em {{ countdown }} s</p>
+      </div>
+    </section>
+
+    <!-- NÃO ENCONTRADO -->
+    <section *ngIf="state === 'notfound'" class="totem-center">
+      <div class="totem-panel totem-result">
+        <div class="totem-icon totem-icon--err">✕</div>
+        <h2>Não encontramos sua inscrição</h2>
+        <p>Confira o CPF ou use o QR Code do e-mail do ingresso.<br />Se o problema continuar, procure o balcão de
+          atendimento.</p>
+        <button type="button" class="totem-btn totem-mt" (click)="goHome()">Tentar de novo</button>
+        <p class="totem-countdown">Voltando ao início em {{ countdown }} s</p>
+      </div>
+    </section>
+
+    <!-- INGRESSO INVÁLIDO / ERRO -->
+    <section *ngIf="state === 'invalid' || state === 'error'" class="totem-center">
+      <div class="totem-panel totem-result">
+        <div class="totem-icon totem-icon--err">!</div>
+        <h2>{{ state === 'invalid' ? 'Ingresso não está válido' : 'Não foi possível concluir' }}</h2>
+        <p>{{ resultMessage }}<br />Por favor, procure o balcão de atendimento.</p>
+        <button type="button" class="totem-btn totem-mt" (click)="goHome()">Voltar ao início</button>
+        <p class="totem-countdown">Voltando ao início em {{ countdown }} s</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="totem-footer">
+    <span>Sua credencial é impressa automaticamente na <b>impressora ao lado</b> após a confirmação.</span>
+    <span>Dúvidas? <b>Balcão de atendimento</b></span>
+  </footer>
+
+  <!-- Campo invisível do leitor USB / teclado físico (sempre em foco no modo leitor). -->
+  <input #scannerInput *ngIf="inputMode === 'scanner'" class="totem-scanner-input" type="text" autocomplete="off"
+    autocapitalize="off" spellcheck="false" inputmode="none" aria-label="Código lido pelo leitor"
+    (keydown.enter)="$event.preventDefault(); onScannerEnter(scannerInput)" />
+
+  <!-- Ajustes do operador: segurar o logo 3 s (ou Shift+Esc) -->
+  <div *ngIf="showSettings" class="totem-settings" role="dialog" aria-modal="true" aria-label="Ajustes do totem">
+    <div class="totem-settings-card">
+      <h2>Ajustes do totem</h2>
+
+      <label class="totem-settings-label">Leitura do QR Code</label>
+      <div class="totem-seg">
+        <button type="button" [class.active]="inputMode === 'camera'" (click)="setInputMode('camera')">Câmera</button>
+        <button type="button" [class.active]="inputMode === 'scanner'" (click)="setInputMode('scanner')">Leitor
+          USB</button>
+      </div>
+
+      <ng-container *ngIf="inputMode === 'camera' && availableDevices.length > 1">
+        <label class="totem-settings-label" for="totem-camera">Câmera</label>
+        <select id="totem-camera" class="totem-select" [value]="currentDevice?.deviceId"
+          (change)="selectDevice(availableDevices[$any($event.target).selectedIndex])">
+          <option *ngFor="let d of availableDevices" [value]="d.deviceId">{{ d.label || 'Câmera' }}</option>
+        </select>
+      </ng-container>
+
+      <p class="totem-settings-note">
+        A etiqueta usa a configuração da tela <b>Imprimir etiquetas</b> deste navegador. Para imprimir sem a janela de
+        impressão, o Chrome do totem precisa estar em modo quiosque com <code>--kiosk-printing</code>.
+      </p>
+
+      <div class="totem-btn-row">
+        <button type="button" class="totem-btn totem-btn--ghost" (click)="exit()">Sair do totem</button>
+        <button type="button" class="totem-btn" (click)="closeSettings()">Voltar ao totem</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Etiqueta: movida para o <body> no ngAfterViewInit; só aparece no papel. -->
+<div #printArea class="checkin-print-area" aria-hidden="true">
+  <app-participant-label *ngIf="labelToPrint" [participant]="labelToPrint" [eventTitle]="event?.title || ''"
+    [config]="labelConfig"></app-participant-label>
+</div>

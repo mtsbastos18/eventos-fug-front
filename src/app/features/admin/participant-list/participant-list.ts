@@ -15,6 +15,7 @@ import { EventFormModalComponent } from '../event-form-modal/event-form-modal';
 import { ParticipantImportModalComponent } from '../participant-import-modal/participant-import-modal';
 import { QrCodeComponent } from '../../../shared/components/qr-code/qr-code';
 import { WalkInService } from '../../../core/services/walk-in';
+import { downloadTotemLauncher } from '../totem/totem-launcher';
 import { WalkInInvite } from '../../../shared/models/walk-in';
 import {
   LABEL_PRINT_CONFIG_STORAGE_KEY,
@@ -209,6 +210,16 @@ export class ParticipantListComponent implements OnInit, OnDestroy {
     });
     this.labelConfig = loadLabelPrintConfig();
     this.showConfirmEntryModal = true;
+  }
+
+  /** Baixa o .bat que abre o totem deste evento com impressão direta (sem janela do Windows). */
+  downloadTotemLauncher(): void {
+    downloadTotemLauncher(this.eventId, this.event?.title ?? '');
+    this.toastr.info(
+      'Copie o arquivo para o totem (Windows) e abra com dois cliques. A impressora da etiqueta precisa ser a padrão do Windows.',
+      'Atalho do totem baixado',
+      { timeOut: 9000 },
+    );
   }
 
   openWalkInModal(): void {

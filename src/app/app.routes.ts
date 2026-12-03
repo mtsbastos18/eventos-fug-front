@@ -105,6 +105,11 @@ export const routes: Routes = [
       },
 
       { path: 'events/:id/labels/print', component: LabelPrintPreviewComponent },
+      // Modo totem: tela cheia, sem o layout do admin (autoatendimento no evento).
+      {
+        path: 'events/:id/totem',
+        loadComponent: () => import('./features/admin/totem/totem').then((m) => m.TotemComponent),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -13,6 +13,22 @@
       <p class="page-subtitle" *ngIf="inputMode === 'camera'">Aponte a câmera para o QR Code recebido por e-mail pelo participante.</p>
       <p class="page-subtitle" *ngIf="inputMode === 'scanner'">Aproxime o QR Code do ingresso do leitor USB.</p>
     </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a [routerLink]="['/admin/events', eventId, 'totem']" class="btn btn-secondary">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm5 16h.01" />
+        </svg>
+        Modo totem (autoatendimento)
+      </a>
+      <button type="button" (click)="downloadTotemLauncher()" class="btn btn-ghost"
+        title="Arquivo para Windows que abre o totem deste evento imprimindo direto na impressora, sem a janela de impressão">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v12m0 0-4-4m4 4 4-4M4 20h16" />
+        </svg>
+        Baixar atalho do totem
+      </button>
+    </div>
   </div>
 
   <div class="card overflow-hidden max-w-xl mx-auto">
