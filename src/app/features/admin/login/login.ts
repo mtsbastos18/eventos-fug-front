@@ -9,6 +9,8 @@ import { TenantThemeService } from '../../../core/services/tenant-theme';
 import { NavbarComponent } from '../../../shared/components/navbar/navbar';
 import { TenantMembership } from '../../../shared/models/tenant';
 
+const REMEMBERED_EMAIL_KEY = 'login-email';
+
 @Component({
   selector: 'app-login',
   imports: [CommonModule, ReactiveFormsModule, NavbarComponent],
@@ -24,8 +26,9 @@ export class LoginComponent implements OnInit {
   private toastr = inject(ToastrService);
 
   loginForm: FormGroup = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: [localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? '', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
+    remember: [this.authService.rememberLogin()],
   });
 
   isLoading = false;
@@ -42,9 +45,17 @@ export class LoginComponent implements OnInit {
 
     this.isLoading = true;
 
-    this.authService.login(this.loginForm.value).subscribe({
+    const { email, password, remember } = this.loginForm.value;
+
+    this.authService.login({ email, password }, !!remember).subscribe({
       next: (res) => {
         this.isLoading = false;
+        // Com "Manter conectado", o e-mail já vem preenchido no próximo login.
+        if (remember) {
+          localStorage.setItem(REMEMBERED_EMAIL_KEY, email);
+        } else {
+          localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+        }
         this.toastr.success('Login bem-sucedido!', 'Bem-vindo');
         this.routeAfterLogin(res.tenants ?? []);
       },

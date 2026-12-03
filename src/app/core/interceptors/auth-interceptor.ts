@@ -1,8 +1,8 @@
-import { HttpInterceptorFn, HttpErrorResponse, HttpRequest } from '@angular/common/http';
+import { HttpInterceptorFn, HttpErrorResponse, HttpHandlerFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { of, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../services/auth';
 import { CustomerAuthService } from '../services/customer-auth';
@@ -73,6 +73,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
           // novo, em loop.
           customerAuth.clearSession();
           sendCustomerToLogin(router, customerAuth, toastr);
+        } else if (req.url.endsWith('/auth/refresh')) {
+          // A própria renovação foi recusada: quem pediu decide (abaixo).
+        } else if (!req.url.endsWith('/auth/login') && authService.getToken()) {
+          return renewAndRetry(authReq, token, next, authService, router);
         } else {
           authService.logout();
           router.navigate(['/login']);
@@ -82,6 +86,49 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     }),
   );
 };
+
+/**
+ * Token do admin vencido: renova e repete a requisição, em vez de deslogar.
+ *
+ * O token dura 60 min. Antes, a primeira requisição depois disso voltava 401 e o
+ * usuário caía no login — no totem do evento, no meio do check-in, toda hora.
+ * Só desloga quando a renovação é RECUSADA (passou da janela de 14 dias, usuário
+ * removido) ou quando a requisição repetida com o token novo ainda dá 401.
+ */
+function renewAndRetry(
+  req: HttpRequest<unknown>,
+  usedToken: string | null,
+  next: HttpHandlerFn,
+  authService: AuthService,
+  router: Router,
+) {
+  const current = authService.getToken();
+  // Outra requisição já renovou enquanto esta viajava com o token antigo
+  // (que agora está na blacklist): basta repetir com o atual.
+  const token$ = current && current !== usedToken ? of(current) : authService.refreshToken();
+
+  const logoutAndRethrow = (err: unknown) => {
+    authService.logout();
+    router.navigate(['/login']);
+    return throwError(() => err);
+  };
+
+  return token$.pipe(
+    catchError((refreshError: HttpErrorResponse) =>
+      // Sem rede/servidor fora do ar não é sessão vencida: mantém o login.
+      refreshError?.status === 401 || refreshError?.status === 403 || !(refreshError instanceof HttpErrorResponse)
+        ? logoutAndRethrow(refreshError)
+        : throwError(() => refreshError),
+    ),
+    switchMap((newToken) =>
+      next(req.clone({ setHeaders: { Authorization: `Bearer ${newToken}` } })).pipe(
+        catchError((retryError: HttpErrorResponse) =>
+          retryError.status === 401 ? logoutAndRethrow(retryError) : throwError(() => retryError),
+        ),
+      ),
+    ),
+  );
+}
 
 /**
  * Sessão do participante recusada no meio do site de um cliente: leva para a
